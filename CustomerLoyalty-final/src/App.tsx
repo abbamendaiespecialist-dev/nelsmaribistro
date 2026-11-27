@@ -11,7 +11,7 @@ import {
   MapPin,
   Minus,
   Plus,
-  Scissors,
+  Utensils,
   Search,
   Send,
   ShoppingBag,
@@ -67,7 +67,7 @@ interface PointTransaction {
 interface AppointmentBooking {
   id: string;
   clientName: string;
-  barber: string;
+  chef: string;
   date: string;
   timeSlot: string;
   servicesSummary: string;
@@ -101,7 +101,7 @@ interface BrandConfig {
   benefitOneDesc: string;
   benefitTwoTitle: string;
   benefitTwoDesc: string;
-  barbers: string[];
+  chefs: string[];
   timeSlots247: string[];
   categories: string[];
   loyalty: LoyaltySettings;
@@ -124,105 +124,97 @@ export interface RealtimeSyncAdapter {
 }
 
 const LA_NAVE_CONFIG: BrandConfig = {
-  brandName: 'LA NAVE BARBERSHOP',
-  taglineSmallItalic: 'Est. 2024',
-  eyebrowBadge: 'Estilo · precisión · barbería',
-  heroTitleTop: 'Cortes con estilo',
-  heroTitleAccent: 'que marcan presencia.',
-  heroCtaLabel: 'Ver servicios y productos',
-  navCatalogLabel: 'Servicios',
-  catalogEyebrow: 'Barbería y cuidado personal',
-  catalogHeading: 'Servicios y productos de La Nave',
+  brandName: 'NELSMARI BISTRO',
+  taglineSmallItalic: 'Alta cocina · experiencia termal',
+  eyebrowBadge: 'Bistró de autor · cocina de fusión',
+  heroTitleTop: 'Una experiencia',
+  heroTitleAccent: 'para saborear sin prisa.',
+  heroCtaLabel: 'Descubrir el menú',
+  navCatalogLabel: 'Menú de autor',
+  catalogEyebrow: 'Cocina francesa · argentina · ecuatoriana',
+  catalogHeading: 'Menús y experiencias NELSMARI',
   catalogSubtitle:
-    'Vuelve en ≤ 21 días, suma puntos en cada visita, canjea con margen sano y solicita huecos disponibles 24/7.',
-  ownerBackToCatalogLabel: 'Volver a servicios y productos',
+    'Experiencias gastronómicas bajo reserva, con cupos sujetos a disponibilidad. Descubre la propuesta del chef y consulta las opciones de piscina termal.',
+  ownerBackToCatalogLabel: 'Volver a menús y experiencias',
   subtitle:
-    'Estilo de altura · Cortes, barba, tratamientos, fidelización rentable y huecos disponibles 24/7.',
-  locationBadge: 'Barbershop · Agenda 24/7',
-  accentColor: '#D9A52D',
-  logoCandidates: [
-    '/lanave.jpg',
-    '/la-nave-barbershop.png',
-    '/la-nave-barbershop.jpg',
-    '/la-nave-barbershop.jpeg',
-    '/la-nave-barbershop.webp',
-    '/F85525FB-EC0F-4270-818D-04468CE5AF1F.png',
-  ],
+    'Alta cocina de autor, sabores de inspiración francesa y argentina, fusión ecuatoriana y coctelería.',
+  locationBadge: 'Bistró de autor · Solo con reserva',
+  accentColor: '#A88B5A',
+  logoCandidates: ['/nelsmari-bistro.jpg', '/nelsmari-bistro.png'],
   whatsappPhone: '',
-  clientLabel: 'Cliente',
-  defaultCustomerName: 'Mateo Vera',
-  pillarOne: 'Bono regreso ≤ 21d',
-  pillarTwo: 'Huecos libres 24/7',
-  pillarThree: 'Canje rentable',
-  benefitOneTitle: 'Bono por regreso rápido',
-  benefitOneDesc: 'Suma puntos extra cuando vuelves dentro de la ventana de recurrencia.',
-  benefitTwoTitle: 'Huecos disponibles 24/7',
-  benefitTwoDesc: 'Mira qué horarios están libres por barbero y reserva sin choques.',
-  barbers: ['Alex · Master Barber', 'Dani · Fade & Barba', 'Silla Express'],
-  timeSlots247: [
-    '09:00',
-    '10:00',
-    '11:00',
-    '12:00',
-    '14:00',
-    '15:30',
-    '17:00',
-    '18:30',
-    '20:00',
-    '21:30',
-    '23:00',
-  ],
-  categories: ['Todos', 'Cortes & Barba', 'Tratamientos', 'Productos'],
+  clientLabel: 'Comensal',
+  defaultCustomerName: 'Invitado NELSMARI',
+  pillarOne: 'Menús de autor',
+  pillarTwo: 'Reserva anticipada',
+  pillarThree: 'Experiencia termal',
+  benefitOneTitle: 'Menús por temporada',
+  benefitOneDesc: 'El chef publica propuestas especiales y experiencias gastronómicas con cupos limitados.',
+  benefitTwoTitle: 'Piscina de agua termal',
+  benefitTwoDesc: 'Consulta si el acceso está incluido en tu menú o disponible con cover consumible.',
+  chefs: ['Salón principal · NELSMARI', 'Terraza · NELSMARI', 'Experiencia termal · NELSMARI'],
+  timeSlots247: ['12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'],
+  categories: ['Todos', 'Menú degustación', 'Platos de autor', 'Piscina termal', 'Coctelería'],
   loyalty: {
-    pointsPerDollar: 4,
-    frequentVisitsThreshold: 2,
-    rewardGoal: 120,
-    rewardTitle: 'Bono de retorno · -$2.50 en tu cuenta (compra mín. $8.00)',
-    rewardDiscount: 2.5,
-    minOrderForBaseReward: 8,
+    pointsPerDollar: 0,
+    frequentVisitsThreshold: 99,
+    rewardGoal: 999999,
+    rewardTitle: 'Experiencia especial NELSMARI',
+    rewardDiscount: 0,
+    minOrderForBaseReward: 999999,
     fastReturnDays: 21,
-    fastReturnBonusPoints: 10,
+    fastReturnBonusPoints: 0,
   },
   items: [
     {
-      id: 's1',
-      name: 'Corte Clásico / Fade + Acabado',
-      description: 'Corte de precisión, degradado limpio, lavado y peinado con estilo.',
-      price: 9,
-      category: 'Cortes & Barba',
-      tag: 'Favorito',
+      id: 'm1',
+      name: 'Menú degustación · Cinco tiempos',
+      description: 'Tartar de salmón con Dijon, olivas y alcaparras; pulpo ahumado con portobelos, pomodoro y provoleta; bife de chorizo y ravioles en demi-glace; solomillo curado con tomates gratinados y rúcula en balsámico; tarta vasca. Incluye selección de vinos, frozen de maracuyá y sidra española.',
+      price: 0,
+      category: 'Menú degustación',
+      tag: 'Experiencia del chef',
       available: true,
     },
     {
-      id: 's2',
-      name: 'Barba & Perfilado al Detalle',
-      description: 'Diseño de barba con navaja, toalla caliente e hidratación.',
-      price: 6.5,
-      category: 'Cortes & Barba',
-      tag: 'Top visita',
+      id: 'm2',
+      name: 'Menú de inspiración francesa',
+      description: 'Propuesta de cocina francesa de autor. Consulta el menú vigente, maridaje y disponibilidad al solicitar tu reserva.',
+      price: 0,
+      category: 'Platos de autor',
+      tag: 'Cocina francesa',
       available: true,
     },
     {
-      id: 's3',
-      name: 'Tratamiento y Limpieza Capilar',
-      description: 'Cuidado profundo del cuero cabelludo y acabado fresco.',
-      price: 12,
-      category: 'Tratamientos',
+      id: 'm3',
+      name: 'Menú de inspiración argentina',
+      description: 'Platos seleccionados y sabores de inspiración argentina, con el sello del chef y guiños de cocina ecuatoriana.',
+      price: 0,
+      category: 'Platos de autor',
+      tag: 'Cocina argentina',
       available: true,
     },
     {
-      id: 's4',
-      name: 'Cera / Pomada de Fijación',
-      description: 'Producto para mantener el corte definido todo el día.',
-      price: 10,
-      category: 'Productos',
+      id: 'm4',
+      name: 'Experiencia piscina termal',
+      description: 'Acceso a la piscina de agua termal. Según la fecha y propuesta, puede estar incluido en un menú o funcionar con cover consumible. Confirmar condiciones antes de reservar.',
+      price: 0,
+      category: 'Piscina termal',
+      tag: 'Bienestar y gastronomía',
+      available: true,
+    },
+    {
+      id: 'm5',
+      name: 'Coctelería de autor',
+      description: 'Selección de coctelería y bebidas para acompañar la experiencia. Carta y disponibilidad a confirmar.',
+      price: 0,
+      category: 'Coctelería',
+      tag: 'Bar NELSMARI',
       available: true,
     },
   ],
 };
 
 const money = (value: number) =>
-  new Intl.NumberFormat('es-EC', {
+  value <= 0 ? 'Por confirmar' : new Intl.NumberFormat('es-EC', {
     style: 'currency',
     currency: 'USD',
     minimumFractionDigits: 2,
@@ -266,7 +258,7 @@ function BrandLogoBadge({
   if (activeSrc) {
     return (
       <div
-        className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#15100E] shadow-[0_10px_28px_rgba(0,0,0,0.24)] ring-2"
+        className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_10px_28px_rgba(0,0,0,0.16)] ring-2"
         style={{
           width: size,
           height: size,
@@ -278,7 +270,7 @@ function BrandLogoBadge({
           src={activeSrc}
           alt={brandName}
           onError={() => setCandidateIdx((prev) => prev + 1)}
-          className="h-full w-full object-cover p-0"
+          className="h-full w-full object-contain p-1"
           draggable={false}
         />
       </div>
@@ -287,10 +279,10 @@ function BrandLogoBadge({
 
   return (
     <div
-      className="flex shrink-0 items-center justify-center rounded-full bg-[#D9A52D] text-[#1E140E] shadow-[0_10px_28px_rgba(0,0,0,0.24)] ring-2 ring-[#F6C64A]/60"
+      className="flex shrink-0 items-center justify-center rounded-full bg-[#A88B5A] text-[#1E140E] shadow-[0_10px_28px_rgba(0,0,0,0.24)] ring-2 ring-[#F6C64A]/60"
       style={{ width: size, height: size }}
     >
-      <Scissors size={Math.round(size * 0.42)} />
+      <Utensils size={Math.round(size * 0.42)} />
     </div>
   );
 }
@@ -339,7 +331,7 @@ type DemoPersistedState = {
   bookingEnabled: boolean;
 };
 
-const DEMO_STORAGE_KEY = 'lanave-barbershop-demo-v1';
+const DEMO_STORAGE_KEY = 'lanave-chefshop-demo-v1';
 
 function loadDemoState(): Partial<DemoPersistedState> {
   if (typeof window === 'undefined') return {};
@@ -384,11 +376,11 @@ export default function App({
   const [bookingEnabled, setBookingEnabled] = useState<boolean>(initialDemoState.bookingEnabled ?? true);
   const [bookingDate, setBookingDate] = useState<string>(() => defaultBookingDate());
   const [bookingTime, setBookingTime] = useState<string>('17:00');
-  const [bookingBarber, setBookingBarber] = useState<string>(LA_NAVE_CONFIG.barbers[0]);
+  const [bookingChef, setBookingChef] = useState<string>(LA_NAVE_CONFIG.chefs[0]);
 
   const [newItemName, setNewItemName] = useState('');
   const [newItemPrice, setNewItemPrice] = useState('10');
-  const [newItemCategory, setNewItemCategory] = useState<string>('Cortes & Barba');
+  const [newItemCategory, setNewItemCategory] = useState<string>('Platos & Cocina');
   const [newItemTag, setNewItemTag] = useState('');
   const [newItemDesc, setNewItemDesc] = useState('');
 
@@ -435,10 +427,10 @@ export default function App({
   const bookedSlotsForSelection = useMemo(() => {
     return new Set(
       bookings
-        .filter((bk) => bk.date === bookingDate && bk.barber === bookingBarber)
+        .filter((bk) => bk.date === bookingDate && bk.chef === bookingChef)
         .map((bk) => bk.timeSlot)
     );
-  }, [bookings, bookingDate, bookingBarber]);
+  }, [bookings, bookingDate, bookingChef]);
 
   const freeSlotsForSelection = useMemo(() => {
     return config.timeSlots247.filter((slot) => !bookedSlotsForSelection.has(slot));
@@ -462,7 +454,7 @@ export default function App({
     }
     if (!isSelectedSlotFree) {
       setOrderMessage(
-        `El hueco ${bookingTime} con ${bookingBarber} el ${bookingDate} ya está ocupado. Selecciona un hueco libre.`
+        `El hueco ${bookingTime} con ${bookingChef} el ${bookingDate} ya está ocupado. Selecciona un hueco libre.`
       );
       return;
     }
@@ -471,13 +463,13 @@ export default function App({
     const defaultService =
       cartItems.length > 0
         ? cartItems.map(({ item, quantity }) => `${quantity}x ${item.name}`).join(', ')
-        : 'Reserva de silla (a definir en barbería)';
+        : 'Solicitud de reserva NELSMARI';
 
     setBookings((prev) => [
       {
         id: `bk-${confirmedAt}`,
         clientName: activeClient,
-        barber: bookingBarber,
+        chef: bookingChef,
         date: bookingDate,
         timeSlot: bookingTime,
         servicesSummary: defaultService,
@@ -488,7 +480,7 @@ export default function App({
     ]);
 
     setOrderMessage(
-      `Solicitud de reserva registrada en esta sesión: ${bookingTime}, ${bookingDate}, ${bookingBarber}.`
+      `Solicitud de reserva registrada en esta sesión: ${bookingTime}, ${bookingDate}, ${bookingChef}.`
     );
   };
 
@@ -532,7 +524,7 @@ export default function App({
       name: cleanName,
       description:
         newItemDesc.trim() ||
-        'Servicio o producto seleccionado de LA NAVE BARBERSHOP con acabado profesional.',
+        'Experiencia gastronómica seleccionada de NELSMARI Bistro.',
       price: parsedPrice,
       category: newItemCategory,
       tag: newItemTag.trim() || undefined,
@@ -644,7 +636,7 @@ export default function App({
       {
         id: 'tier-2',
         pointsRequired: secondGoal,
-        title: `Frecuente La Nave · -${money(secondDiscount)} (mín. ${money(secondMinOrder)})`,
+        title: `Frecuente NELSMARI · -${money(secondDiscount)} (mín. ${money(secondMinOrder)})`,
         benefitSummary: `-${money(secondDiscount)} desde ${money(secondMinOrder)} de consumo.`,
         discountUsd: secondDiscount,
         minOrderUsd: secondMinOrder,
@@ -732,7 +724,7 @@ export default function App({
     if (cartItems.length === 0) return;
     if (bookingEnabled && !isSelectedSlotFree) {
       setOrderMessage(
-        `El horario ${bookingTime} con ${bookingBarber} el ${bookingDate} ya está ocupado. Elige un hueco libre.`
+        `El horario ${bookingTime} con ${bookingChef} el ${bookingDate} ya está ocupado. Elige un hueco libre.`
       );
       return;
     }
@@ -749,8 +741,8 @@ export default function App({
       .join(', ');
 
     const bookingLine = bookingEnabled
-      ? `Cita 24/7: ${bookingDate} a las ${bookingTime} · ${bookingBarber} · Cliente: ${activeClient}`
-      : 'Solicitud directa de servicios/productos';
+      ? `Cita 24/7: ${bookingDate} a las ${bookingTime} · ${bookingChef} · Cliente: ${activeClient}`
+      : 'Solicitud de reserva y experiencia gastronómica';
 
     const orderLines = cartItems.map(
       ({ item, quantity }) =>
@@ -758,15 +750,15 @@ export default function App({
     );
 
     const message = [
-      `Hola ${config.brandName}, quiero confirmar mi reserva y pedido:`,
+      `Hola ${config.brandName}, deseo consultar disponibilidad para esta experiencia:`,
       bookingLine,
       ...orderLines,
       `Subtotal: ${money(subtotal)}`,
       ...(discountAmount > 0
-        ? [`Canje de fidelidad (-${redeemedPoints} pts): -${money(discountAmount)}`]
+        ? [`Beneficio de cliente (-${redeemedPoints} pts): -${money(discountAmount)}`]
         : []),
-      `Total a pagar: ${money(totalToPay)}`,
-      `Puntos ganados: +${earnedPoints}${fastReturnBonus > 0 ? ` (incluye +${fastReturnBonus} pts por regreso ≤ ${config.loyalty.fastReturnDays}d)` : ''}`,
+      `Valor de la experiencia: ${money(totalToPay)}`,
+      `Beneficios ganados: +${earnedPoints}${fastReturnBonus > 0 ? ` (incluye +${fastReturnBonus} pts por regreso ≤ ${config.loyalty.fastReturnDays}d)` : ''}`,
       `Saldo tras canje: ${updatedPoints} pts`,
     ].join('\n');
 
@@ -798,7 +790,7 @@ export default function App({
         {
           id: `bk-${confirmedAt}`,
           clientName: activeClient,
-          barber: bookingBarber,
+          chef: bookingChef,
           date: bookingDate,
           timeSlot: bookingTime,
           servicesSummary,
@@ -827,7 +819,7 @@ export default function App({
     }
 
     setOrderMessage(
-      `${bookingEnabled ? `Solicitud de cita preparada para ${activeClient} el ${bookingDate} a las ${bookingTime} (${bookingBarber}). ` : ''}Sumaste +${earnedPoints} pts${didRedeem ? ` y canjeaste -${redeemedPoints} pts (-${money(discountAmount)})` : ''}. Saldo de demostración: ${updatedPoints} pts.`
+      `${bookingEnabled ? `Solicitud de cita preparada para ${activeClient} el ${bookingDate} a las ${bookingTime} (${bookingChef}). ` : ''}Sumaste +${earnedPoints} pts${didRedeem ? ` y canjeaste -${redeemedPoints} pts (-${money(discountAmount)})` : ''}. Registro de demostración: ${updatedPoints} pts.`
     );
   };
 
@@ -842,7 +834,7 @@ export default function App({
             id: `tx-man-${Date.now()}`,
             createdAt: nowTimeLabel(),
             label: `${activeClient}: ${
-              appliedDelta > 0 ? 'Ajuste manual (+puntos)' : 'Descuento manual (-puntos)'
+              appliedDelta > 0 ? 'Ajuste manual (+beneficios)' : 'Descuento manual (-beneficios)'
             }`,
             pointsDelta: appliedDelta,
             amountUsd: 0,
@@ -865,7 +857,7 @@ export default function App({
     setRedeemReward(false);
     setCart({});
     setCartOpen(false);
-    setOrderMessage('Sistema de puntos, visitas, citas y consumo reiniciado a 0.');
+    setOrderMessage('Sistema de beneficios, experiencias, citas y consumo reiniciado a 0.');
     setSelectedCategory('Todos');
     setSearchTerm('');
   };
@@ -873,7 +865,7 @@ export default function App({
   const renderCategoryIcon = (category: string) => {
     const lower = category.toLowerCase();
     if (lower.includes('trat') || lower.includes('prod')) return <Sparkles size={20} />;
-    return <Scissors size={20} />;
+    return <Utensils size={20} />;
   };
 
   const ascendingLadder = [...rewardLadder].sort(
@@ -883,7 +875,16 @@ export default function App({
   const activeClientLabel = customerName.trim() || config.defaultCustomerName;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#F8F3EA] pb-28 text-[#241A16] selection:bg-[#F7D66B] selection:text-[#241A16]">
+    <div
+      className="min-h-screen overflow-x-hidden bg-[#F5F2EA] pb-28 text-[#242820] selection:bg-[#D7C49D] selection:text-[#242820]"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(247,245,239,0.94), rgba(247,245,239,0.96)), url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1800&q=80')",
+        backgroundAttachment: 'fixed',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
+    >
       <style>{`
         @keyframes emberFloat {
           0%, 100% { transform: translateY(0) scale(1); opacity: .55; }
@@ -895,12 +896,18 @@ export default function App({
         }
         .ember-dot { animation: emberFloat 3.4s ease-in-out infinite; }
         .card-in { animation: cardIn .35s ease-out both; }
+        .fine-dining-texture {
+          background-image: linear-gradient(90deg, rgba(32,40,32,.94), rgba(32,40,32,.82)),
+            url('https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1400&q=80');
+          background-size: cover;
+          background-position: center;
+        }
         .hide-scrollbar { scrollbar-width: none; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         button, input, select { -webkit-tap-highlight-color: transparent; }
       `}</style>
 
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#191310]/95 text-white shadow-[0_8px_28px_rgba(24,16,12,0.18)] backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#202820]/95 text-white shadow-[0_8px_28px_rgba(24,16,12,0.18)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <BrandLogoBadge
@@ -958,7 +965,7 @@ export default function App({
                 onClick={() => setMode('owner')}
                 className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-bold transition sm:px-3 ${
                   mode === 'owner'
-                    ? 'bg-[#D9A52D] text-[#21160F] shadow-lg shadow-[#D9A52D]/20'
+                    ? 'bg-[#A88B5A] text-[#21160F] shadow-lg shadow-[#A88B5A]/20'
                     : 'text-white/65 hover:bg-white/10 hover:text-white'
                 }`}
               >
@@ -1058,7 +1065,7 @@ export default function App({
           </section>
 
           <section className="mt-7 grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
-            <div className="relative overflow-hidden rounded-[1.75rem] border border-[#49342A] bg-[#241914] p-5 text-white shadow-[0_18px_40px_rgba(49,28,20,0.14)] sm:p-6">
+            <div className="fine-dining-texture relative overflow-hidden rounded-[1.75rem] border border-[#49342A] bg-[#241914] p-5 text-white shadow-[0_18px_40px_rgba(49,28,20,0.14)] sm:p-6">
               <div
                 className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full blur-3xl"
                 style={{ backgroundColor: `${activeAccent}38` }}
@@ -1071,23 +1078,23 @@ export default function App({
                     </div>
                     <div>
                       <SectionEyebrow accentColor="#F5CE68">
-                        Club La Nave · Retorno rápido
+                        NELSMARI · Experiencia gastronómica
                       </SectionEyebrow>
                       <h2 className="text-lg font-black tracking-tight text-white sm:text-xl">
-                        Recompensas Rápidas + Bono por Regreso en ≤ {config.loyalty.fastReturnDays} Días
+                        Una mesa reservada para disfrutar
                       </h2>
                       <p className="mt-1 text-xs text-[#CDBEB1]">
-                        Ganas{' '}
+                        Tu solicitud de reserva nos permite preparar{' '}
                         <strong className="text-[#F6D36D]">
-                          {config.loyalty.pointsPerDollar} pts/$1
+                          tu experiencia
                         </strong>{' '}
-                        +{' '}
+                        ·{' '}
                         <strong className="text-emerald-300">
-                          +{config.loyalty.fastReturnBonusPoints} pts extra
+                          menú de autor
                         </strong>{' '}
-                        si vuelves en ≤ {config.loyalty.fastReturnDays} días. Primera meta en{' '}
+                        y disponibilidad
                         <strong className="text-[#F6D36D]">
-                          {Math.max(20, config.loyalty.rewardGoal)} pts
+                          confirmadas por el equipo
                         </strong>
                         .
                       </p>
@@ -1101,23 +1108,23 @@ export default function App({
                         : 'border border-white/15 bg-black/25 text-white/80'
                     }`}
                   >
-                    {isFrequentCustomer ? 'Cliente Frecuente' : 'Cliente Nuevo'} · {projectedVisits}{' '}
-                    {projectedVisits === 1 ? 'visita' : 'visitas'}
+                    {isFrequentCustomer ? 'Comensal recurrente' : 'Nuevo comensal'} · {projectedVisits}{' '}
+                    {projectedVisits === 1 ? 'experiencia' : 'experiencias'}
                   </span>
                 </div>
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9B8A9]">
-                      {config.clientLabel}: {activeClientLabel} · Saldo actual: {customerPoints} pts ·
-                      Consumo acumulado: {money(totalSpend + subtotal)}
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D2CCBE]">
+                      {config.clientLabel}: {activeClientLabel} · Perfil de cliente ·
+                      Experiencia actual: {cartItems.length} selección(es)
                     </p>
                     <div className="mt-1 flex flex-wrap items-baseline gap-2">
                       <span className="text-4xl font-black tracking-tight text-white sm:text-5xl">
                         {previewPoints}
                       </span>
-                      <span className="text-sm font-bold text-[#E6BD57]">
-                        puntos {earnedPoints > 0 ? 'proyectados' : 'acumulados'}
+                      <span className="text-sm font-bold text-[#C7AD7A]">
+                        beneficios {earnedPoints > 0 ? 'proyectados' : 'acumulados'}
                       </span>
                       {earnedPoints > 0 && (
                         <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] font-bold text-emerald-300">
@@ -1130,7 +1137,7 @@ export default function App({
                     </div>
                   </div>
                   <div className="sm:text-right">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#C9B8A9]">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#D2CCBE]">
                       Meta activa
                     </p>
                     <p className="mt-1 text-xl font-black text-[#F6D36D]">{activeRewardGoal} pts</p>
@@ -1146,11 +1153,11 @@ export default function App({
                     }}
                   />
                 </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#C9B8A9]">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#D2CCBE]">
                   <span>
                     {unlockedTier
                       ? `Meta alcanzada: ${activeRewardTitle}`
-                      : `Te faltan ${Math.max(0, activeRewardGoal - previewPoints)} puntos (~${money(Math.ceil(Math.max(0, activeRewardGoal - previewPoints) / Math.max(1, config.loyalty.pointsPerDollar)))} de consumo)`}
+                      : `Te faltan ${Math.max(0, activeRewardGoal - previewPoints)} beneficios (~${money(Math.ceil(Math.max(0, activeRewardGoal - previewPoints) / Math.max(1, config.loyalty.pointsPerDollar)))} de consumo)`}
                   </span>
                   <span>{Math.round(progressWidth)}% completado</span>
                 </div>
@@ -1164,7 +1171,7 @@ export default function App({
                         className={`rounded-xl border px-3 py-2 text-[10px] ${
                           achieved
                             ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                            : 'border-white/10 bg-white/[0.04] text-[#C9B8A9]'
+                            : 'border-white/10 bg-white/[0.04] text-[#D2CCBE]'
                         }`}
                       >
                         <p className="font-black">
@@ -1181,14 +1188,14 @@ export default function App({
                   <div className="flex items-center gap-2.5">
                     <Gift size={17} className="shrink-0 text-[#F4CE69]" />
                     <div>
-                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#E8C76C]">
-                        Canje rentable (-{activeRewardGoal} pts → -{money(activeRewardDiscount)} · mín.{' '}
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#C7AD7A]">
+                        Experiencias especiales (-{activeRewardGoal} pts → -{money(activeRewardDiscount)} · mín.{' '}
                         {money(activeRewardMinOrder)})
                       </p>
                       <p className="mt-0.5 text-xs font-semibold text-white">
                         {activeRewardTitle}
                       </p>
-                      <p className="mt-1 text-[10px] text-[#C9B8A9]">
+                      <p className="mt-1 text-[10px] text-[#D2CCBE]">
                         {subtotal <= 0
                           ? `Agrega al menos ${money(activeRewardMinOrder)} para canjear ${money(activeRewardDiscount)} y dejar tu saldo en ${Math.max(0, previewPoints - activeRewardGoal)} pts.`
                           : !unlockedTier
@@ -1213,7 +1220,7 @@ export default function App({
                           : 'cursor-not-allowed bg-white/10 text-white/35'
                     }`}
                   >
-                    {isRedeemActive ? 'Canje aplicado' : 'Canjear recompensa'}
+                    {isRedeemActive ? 'Beneficio aplicado' : 'Consultar beneficio'}
                   </button>
                 </div>
               </div>
@@ -1230,19 +1237,19 @@ export default function App({
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] text-[#7D6A5C]">
-                  Revisa horarios de la barbería por barbero y toma un hueco disponible.
+                  Revisa horarios de la bistró por espacio y toma un hueco disponible.
                 </p>
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
                   <select
-                    value={bookingBarber}
-                    onChange={(e) => setBookingBarber(e.target.value)}
-                    aria-label="Seleccionar barbero"
-                    className="w-full rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3 py-2 text-xs font-bold text-[#2A1D16] outline-none focus:border-[#D39B28]"
+                    value={bookingChef}
+                    onChange={(e) => setBookingChef(e.target.value)}
+                    aria-label="Seleccionar espacio"
+                    className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3 py-2 text-xs font-bold text-[#2A1D16] outline-none focus:border-[#A88B5A]"
                   >
-                    {config.barbers.map((barber) => (
-                      <option key={barber} value={barber}>
-                        {barber}
+                    {config.chefs.map((chef) => (
+                      <option key={chef} value={chef}>
+                        {chef}
                       </option>
                     ))}
                   </select>
@@ -1251,7 +1258,7 @@ export default function App({
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
                     aria-label="Seleccionar fecha"
-                    className="w-full rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3 py-2 text-xs font-semibold text-[#2A1D16] outline-none focus:border-[#D39B28]"
+                    className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3 py-2 text-xs font-semibold text-[#2A1D16] outline-none focus:border-[#A88B5A]"
                   />
                 </div>
 
@@ -1288,7 +1295,7 @@ export default function App({
                   <button
                     type="button"
                     onClick={selectNextFreeSlot}
-                    className="rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3 py-2 text-[10px] font-extrabold text-[#2A1D16] hover:bg-[#F5EFE6]"
+                    className="rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3 py-2 text-[10px] font-extrabold text-[#2A1D16] hover:bg-[#F5EFE6]"
                   >
                     Tomar {freeSlotsForSelection[0]}
                   </button>
@@ -1303,8 +1310,8 @@ export default function App({
                   {bookingEnabled
                     ? isSelectedSlotFree
                       ? `Apartar hueco ${bookingTime}`
-                      : 'Hueco ocupado'
-                    : 'Agenda pausada'}
+                      : 'Horario no disponible'
+                    : 'Reservas pausadas'}
                 </button>
               </div>
             </div>
@@ -1316,7 +1323,7 @@ export default function App({
                 <SectionEyebrow accentColor={activeAccent}>
                   {config.catalogEyebrow}
                 </SectionEyebrow>
-                <h2 className="text-3xl font-black tracking-[-0.04em] text-[#251A15] sm:text-4xl">
+                <h2 className="text-3xl font-black tracking-[-0.04em] text-[#242820] sm:text-4xl">
                   {config.catalogHeading}
                 </h2>
                 <p className="mt-1 text-xs text-[#8B796C] sm:text-sm">
@@ -1332,7 +1339,7 @@ export default function App({
                   type="search"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder="Buscar servicio o producto..."
+                  placeholder="Buscar menú o experiencia..."
                   className="w-full rounded-xl border border-[#E5D8C9] bg-white py-3 pl-11 pr-4 text-xs font-medium text-[#35251D] outline-none transition placeholder:text-[#AD9B8E] focus:border-[#D49A20] focus:ring-4 focus:ring-[#D49A20]/10"
                 />
               </div>
@@ -1412,11 +1419,11 @@ export default function App({
                       </p>
                       <div className="mt-4 flex items-end justify-between gap-3">
                         <div>
-                          <p className="text-xl font-black tracking-tight text-[#251A15]">
+                          <p className="text-xl font-black tracking-tight text-[#242820]">
                             {money(item.price)}
                           </p>
                           <p className="mt-0.5 text-[9px] font-bold text-[#B17A24]">
-                            +{points} {points === 1 ? 'punto' : 'puntos'} estimados
+                            +{points} {points === 1 ? 'beneficio' : 'beneficios'} estimados
                           </p>
                         </div>
                         {item.available &&
@@ -1426,7 +1433,7 @@ export default function App({
                                 type="button"
                                 onClick={() => changeQuantity(item.id, -1)}
                                 aria-label={`Quitar una unidad de ${item.name}`}
-                                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#5A4132] transition hover:bg-white hover:text-[#251A15]"
+                                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#5A4132] transition hover:bg-white hover:text-[#242820]"
                               >
                                 <Minus size={14} />
                               </button>
@@ -1523,16 +1530,16 @@ export default function App({
         <main className="mx-auto max-w-6xl px-4 pb-12 pt-7 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col justify-between gap-3 rounded-[1.5rem] border border-[#E6D8C8] bg-white/90 p-4 shadow-sm sm:flex-row sm:items-end sm:p-5">
             <div>
-              <h1 className="text-3xl font-black tracking-[-0.04em] text-[#251A15] sm:text-4xl">
+              <h1 className="text-3xl font-black tracking-[-0.04em] text-[#242820] sm:text-4xl">
                 Centro de gestión
               </h1>
               <p className="mt-1 text-xs text-[#887568]">
                 {config.clientLabel} activo:{' '}
-                <strong className="rounded-md bg-[#FFF0D4] px-2 py-0.5 text-[#251A15]">
+                <strong className="rounded-md bg-[#FFF0D4] px-2 py-0.5 text-[#242820]">
                   {activeClientLabel}
                 </strong>{' '}
                 · {customerPoints} pts · {customerVisits}{' '}
-                {customerVisits === 1 ? 'visita' : 'visitas'} · {money(totalSpend)}
+                {customerVisits === 1 ? 'experiencia' : 'experiencias'} · {money(totalSpend)}
               </p>
             </div>
             <button
@@ -1559,7 +1566,7 @@ export default function App({
                       <h2 className="text-sm font-black text-[#2A1D16]">
                         Agenda y huecos libres 24/7
                       </h2>
-                      <p className="text-[10px] text-[#968274]">
+                      <p className="text-[10px] text-[#85877B]">
                         {freeSlotsCount} huecos disponibles · {bookings.length}{' '}
                         {bookings.length === 1 ? 'ocupado' : 'ocupados'}
                       </p>
@@ -1574,20 +1581,20 @@ export default function App({
                         : 'bg-rose-100 text-rose-800 hover:bg-rose-200'
                     }`}
                   >
-                    {bookingEnabled ? '24/7 · Demo' : 'Agenda pausada'}
+                    {bookingEnabled ? 'Reservas · Demo' : 'Reservas pausadas'}
                   </button>
                 </div>
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   <select
-                    value={bookingBarber}
-                    onChange={(e) => setBookingBarber(e.target.value)}
-                    aria-label="Barbero en agenda"
-                    className="rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3 py-2 text-xs font-bold text-[#2A1D16] outline-none focus:border-[#D39B28]"
+                    value={bookingChef}
+                    onChange={(e) => setBookingChef(e.target.value)}
+                    aria-label="Espacio de reserva"
+                    className="rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3 py-2 text-xs font-bold text-[#2A1D16] outline-none focus:border-[#A88B5A]"
                   >
-                    {config.barbers.map((barber) => (
-                      <option key={barber} value={barber}>
-                        {barber}
+                    {config.chefs.map((chef) => (
+                      <option key={chef} value={chef}>
+                        {chef}
                       </option>
                     ))}
                   </select>
@@ -1596,7 +1603,7 @@ export default function App({
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
                     aria-label="Fecha en agenda"
-                    className="rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3 py-2 text-xs font-semibold text-[#2A1D16] outline-none focus:border-[#D39B28]"
+                    className="rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3 py-2 text-xs font-semibold text-[#2A1D16] outline-none focus:border-[#A88B5A]"
                   />
                 </div>
 
@@ -1623,7 +1630,7 @@ export default function App({
                     bookings.map((bk) => (
                       <div
                         key={bk.id}
-                        className="rounded-xl border border-[#EEE4D8] bg-[#FCFAF6] p-3 text-xs"
+                        className="rounded-xl border border-[#EEE4D8] bg-[#FBF9F4] p-3 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2 font-bold text-[#35251D]">
                           <span>
@@ -1644,15 +1651,15 @@ export default function App({
                           </div>
                         </div>
                         <p className="mt-1 text-[11px] font-semibold text-[#5A4132]">
-                          {bk.clientName} · {bk.barber}
+                          {bk.clientName} · {bk.chef}
                         </p>
-                        <p className="mt-0.5 truncate text-[10px] text-[#8D7969]">
+                        <p className="mt-0.5 truncate text-[10px] text-[#77796D]">
                           {bk.servicesSummary} ({money(bk.totalUsd)})
                         </p>
                       </div>
                     ))
                   ) : (
-                    <p className="rounded-xl border border-dashed border-[#E5D9CB] bg-[#FCFAF6] px-3 py-4 text-center text-[11px] text-[#968274]">
+                    <p className="rounded-xl border border-dashed border-[#DCD5C8] bg-[#FBF9F4] px-3 py-4 text-center text-[11px] text-[#85877B]">
                       Todos los horarios están libres para agendar.
                     </p>
                   )}
@@ -1668,8 +1675,8 @@ export default function App({
                     <History size={19} />
                   </div>
                   <div>
-                    <h2 className="text-sm font-black text-[#2A1D16]">Movimientos de puntos</h2>
-                    <p className="text-[10px] text-[#968274]">
+                    <h2 className="text-sm font-black text-[#2A1D16]">Movimientos de beneficios</h2>
+                    <p className="text-[10px] text-[#85877B]">
                       {activeClientLabel} · Consumo: <strong>{money(totalSpend)}</strong> · Visitas:{' '}
                       <strong>{customerVisits}</strong>
                     </p>
@@ -1681,7 +1688,7 @@ export default function App({
                     transactions.map((tx) => (
                       <div
                         key={tx.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-[#EEE4D8] bg-[#FCFAF6] px-3 py-2 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-xl border border-[#EEE4D8] bg-[#FBF9F4] px-3 py-2 text-xs"
                       >
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-bold text-[#35251D]">{tx.label}</p>
@@ -1699,7 +1706,7 @@ export default function App({
                       </div>
                     ))
                   ) : (
-                    <p className="rounded-xl border border-dashed border-[#E5D9CB] bg-[#FCFAF6] px-3 py-4 text-center text-[11px] text-[#968274]">
+                    <p className="rounded-xl border border-dashed border-[#DCD5C8] bg-[#FBF9F4] px-3 py-4 text-center text-[11px] text-[#85877B]">
                       Todavía no hay movimientos en esta demo.
                     </p>
                   )}
@@ -1721,7 +1728,7 @@ export default function App({
                         whatsappPhone: event.target.value,
                       }))
                     }
-                    className="w-full rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3.5 py-3 text-xs font-semibold outline-none focus:border-[#D39B28] focus:ring-4 focus:ring-[#D39B28]/10"
+                    className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-semibold outline-none focus:border-[#A88B5A] focus:ring-4 focus:ring-[#A88B5A]/10"
                   />
                 </label>
               </section>
@@ -1738,22 +1745,22 @@ export default function App({
                       <h2 className="text-base font-black text-[#2A1D16]">
                         Cliente, fidelización y regreso rápido
                       </h2>
-                      <p className="text-[10px] text-[#968274]">
+                      <p className="text-[10px] text-[#85877B]">
                         Cliente: <strong className="text-[#2A1D16]">{activeClientLabel}</strong> ·
-                        Puntos, compra mínima y ventana de regreso
+                        Beneficios, compra mínima y ventana de regreso
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={resetPointsFromZero}
-                    className="rounded-lg border border-[#E5D9CB] bg-[#FCFAF6] px-3 py-1.5 text-[10px] font-extrabold text-[#35251D] transition hover:bg-[#F5EFE6]"
+                    className="rounded-lg border border-[#DCD5C8] bg-[#FBF9F4] px-3 py-1.5 text-[10px] font-extrabold text-[#35251D] transition hover:bg-[#F5EFE6]"
                   >
-                    Resetear puntos a 0
+                    Resetear beneficios a 0
                   </button>
                 </div>
 
-                <div className="mt-4 rounded-2xl border border-[#EEE4D8] bg-[#FCFAF6] p-3.5">
+                <div className="mt-4 rounded-2xl border border-[#EEE4D8] bg-[#FBF9F4] p-3.5">
                   <label className="block">
                     <span className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-[#806D5F]">
                       Nombre del cliente en el club
@@ -1762,19 +1769,19 @@ export default function App({
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Nombre del cliente"
-                      className="w-full rounded-xl border border-[#E5D9CB] bg-white px-3.5 py-2.5 text-xs font-bold text-[#2A1D16] outline-none focus:border-[#D39B28]"
+                      className="w-full rounded-xl border border-[#DCD5C8] bg-white px-3.5 py-2.5 text-xs font-bold text-[#2A1D16] outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EEE4D8] bg-[#FCFAF6] p-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EEE4D8] bg-[#FBF9F4] p-3">
                   <div>
                     <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#806D5F]">
                       Estado asignado a {activeClientLabel}
                     </p>
                     <p className="mt-0.5 text-xs font-bold text-[#2A1D16]">
                       {isFrequentCustomer ? 'Frecuente' : 'Nuevo'} · {customerPoints} pts ·{' '}
-                      {customerVisits} {customerVisits === 1 ? 'visita' : 'visitas'} ·{' '}
+                      {customerVisits} {customerVisits === 1 ? 'experiencia' : 'experiencias'} ·{' '}
                       {money(totalSpend)}
                     </p>
                   </div>
@@ -1784,28 +1791,28 @@ export default function App({
                   <button
                     type="button"
                     onClick={() => handleManualPointsAdjust(-10)}
-                    className="rounded-lg border border-[#E5D9CB] bg-[#FCFAF6] px-3 py-1.5 text-[10px] font-extrabold text-[#35251D] hover:bg-[#F5EFE6]"
+                    className="rounded-lg border border-[#DCD5C8] bg-[#FBF9F4] px-3 py-1.5 text-[10px] font-extrabold text-[#35251D] hover:bg-[#F5EFE6]"
                   >
                     -10 pts
                   </button>
                   <button
                     type="button"
                     onClick={() => handleManualPointsAdjust(10)}
-                    className="rounded-lg border border-[#E5D9CB] bg-[#FCFAF6] px-3 py-1.5 text-[10px] font-extrabold text-[#35251D] hover:bg-[#F5EFE6]"
+                    className="rounded-lg border border-[#DCD5C8] bg-[#FBF9F4] px-3 py-1.5 text-[10px] font-extrabold text-[#35251D] hover:bg-[#F5EFE6]"
                   >
                     +10 pts
                   </button>
                   <button
                     type="button"
                     onClick={() => handleManualPointsAdjust(50)}
-                    className="rounded-lg border border-[#E5D9CB] bg-[#FCFAF6] px-3 py-1.5 text-[10px] font-extrabold text-[#35251D] hover:bg-[#F5EFE6]"
+                    className="rounded-lg border border-[#DCD5C8] bg-[#FBF9F4] px-3 py-1.5 text-[10px] font-extrabold text-[#35251D] hover:bg-[#F5EFE6]"
                   >
                     +50 pts
                   </button>
                   <button
                     type="button"
                     onClick={() => handleManualPointsAdjust(100)}
-                    className="rounded-lg border border-[#E5D9CB] bg-[#FCFAF6] px-3 py-1.5 text-[10px] font-extrabold text-[#35251D] hover:bg-[#F5EFE6]"
+                    className="rounded-lg border border-[#DCD5C8] bg-[#FBF9F4] px-3 py-1.5 text-[10px] font-extrabold text-[#35251D] hover:bg-[#F5EFE6]"
                   >
                     +100 pts
                   </button>
@@ -1825,12 +1832,12 @@ export default function App({
                           fastReturnDays: Math.max(1, Number(event.target.value) || 1),
                         })
                       }
-                      className="w-full rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#D39B28]"
+                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block">
                     <span className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-[#806D5F]">
-                      Bono puntos regreso rápido
+                      Bono beneficios regreso rápido
                     </span>
                     <input
                       type="number"
@@ -1841,12 +1848,12 @@ export default function App({
                           fastReturnBonusPoints: Math.max(0, Number(event.target.value) || 0),
                         })
                       }
-                      className="w-full rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#D39B28]"
+                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block">
                     <span className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-[#806D5F]">
-                      Puntos por cada $1
+                      Beneficios por cada $1
                     </span>
                     <input
                       type="number"
@@ -1857,12 +1864,12 @@ export default function App({
                           pointsPerDollar: Math.max(1, Number(event.target.value) || 1),
                         })
                       }
-                      className="w-full rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#D39B28]"
+                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block">
                     <span className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-[#806D5F]">
-                      Meta base de puntos
+                      Meta base de beneficios
                     </span>
                     <input
                       type="number"
@@ -1873,7 +1880,7 @@ export default function App({
                           rewardGoal: Math.max(20, Number(event.target.value) || 20),
                         })
                       }
-                      className="w-full rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#D39B28]"
+                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block">
@@ -1890,7 +1897,7 @@ export default function App({
                           rewardDiscount: Math.max(0.5, Number(event.target.value) || 0.5),
                         })
                       }
-                      className="w-full rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#D39B28]"
+                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block">
@@ -1907,17 +1914,17 @@ export default function App({
                           minOrderForBaseReward: Math.max(1, Number(event.target.value) || 1),
                         })
                       }
-                      className="w-full rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#D39B28]"
+                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block sm:col-span-2">
                     <span className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-[#806D5F]">
-                      Nombre de la recompensa base
+                      Nombre de la experiencia especial base
                     </span>
                     <input
                       value={config.loyalty.rewardTitle}
                       onChange={(event) => updateLoyalty({ rewardTitle: event.target.value })}
-                      className="w-full rounded-xl border border-[#E5D9CB] bg-[#FCFAF6] px-3.5 py-3 text-xs font-semibold outline-none focus:border-[#D39B28]"
+                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-semibold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                 </div>
@@ -1930,13 +1937,13 @@ export default function App({
                       className="flex h-11 w-11 items-center justify-center rounded-2xl"
                       style={{ backgroundColor: `${activeAccent}1A`, color: activeAccent }}
                     >
-                      <Scissors size={21} />
+                      <Utensils size={21} />
                     </div>
                     <div>
                       <h2 className="text-base font-black text-[#2A1D16]">
                         {config.catalogHeading} y disponibilidad
                       </h2>
-                      <p className="text-[10px] text-[#968274]">
+                      <p className="text-[10px] text-[#85877B]">
                         Agrega ítems, edita precios o marca agotados
                       </p>
                     </div>
@@ -1946,12 +1953,12 @@ export default function App({
                   </span>
                 </div>
 
-                <div className="mt-4 grid gap-2.5 rounded-2xl border border-[#EEE4D8] bg-[#FCFAF6] p-3.5 sm:grid-cols-2">
+                <div className="mt-4 grid gap-2.5 rounded-2xl border border-[#EEE4D8] bg-[#FBF9F4] p-3.5 sm:grid-cols-2">
                   <input
                     value={newItemName}
                     onChange={(e) => setNewItemName(e.target.value)}
-                    placeholder="Nombre del nuevo servicio o producto"
-                    className="rounded-xl border border-[#E5D9CB] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D39B28]"
+                    placeholder="Nombre del nuevo menú o experiencia"
+                    className="rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#A88B5A]"
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <input
@@ -1961,12 +1968,12 @@ export default function App({
                       value={newItemPrice}
                       onChange={(e) => setNewItemPrice(e.target.value)}
                       placeholder="Precio ($)"
-                      className="rounded-xl border border-[#E5D9CB] bg-white px-3 py-2 text-xs font-bold outline-none focus:border-[#D39B28]"
+                      className="rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                     <select
                       value={newItemCategory}
                       onChange={(e) => setNewItemCategory(e.target.value)}
-                      className="rounded-xl border border-[#E5D9CB] bg-white px-2.5 py-2 text-xs font-semibold outline-none focus:border-[#D39B28]"
+                      className="rounded-xl border border-[#DCD5C8] bg-white px-2.5 py-2 text-xs font-semibold outline-none focus:border-[#A88B5A]"
                     >
                       {config.categories
                         .filter((c) => c !== 'Todos')
@@ -1981,14 +1988,14 @@ export default function App({
                     value={newItemTag}
                     onChange={(e) => setNewItemTag(e.target.value)}
                     placeholder="Etiqueta opcional (ej. Favorito)"
-                    className="rounded-xl border border-[#E5D9CB] bg-white px-3 py-2 text-xs outline-none focus:border-[#D39B28]"
+                    className="rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs outline-none focus:border-[#A88B5A]"
                   />
                   <div className="flex gap-2">
                     <input
                       value={newItemDesc}
                       onChange={(e) => setNewItemDesc(e.target.value)}
                       placeholder="Descripción corta"
-                      className="min-w-0 flex-1 rounded-xl border border-[#E5D9CB] bg-white px-3 py-2 text-xs outline-none focus:border-[#D39B28]"
+                      className="min-w-0 flex-1 rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs outline-none focus:border-[#A88B5A]"
                     />
                     <button
                       type="button"
@@ -2004,7 +2011,7 @@ export default function App({
                   {config.items.map((item) => (
                     <div
                       key={item.id}
-                      className="flex flex-col gap-3 rounded-2xl border border-[#EEE4D8] bg-[#FCFAF6] p-3 sm:flex-row sm:items-center"
+                      className="flex flex-col gap-3 rounded-2xl border border-[#EEE4D8] bg-[#FBF9F4] p-3 sm:flex-row sm:items-center"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-extrabold text-[#35251D]">{item.name}</p>
@@ -2014,8 +2021,8 @@ export default function App({
                         </p>
                       </div>
                       <div className="flex items-center justify-between gap-2 sm:justify-end">
-                        <label className="flex items-center gap-1.5 rounded-lg border border-[#E5D9CB] bg-white px-2.5 py-2">
-                          <span className="text-[10px] font-bold text-[#8D7969]">$</span>
+                        <label className="flex items-center gap-1.5 rounded-lg border border-[#DCD5C8] bg-white px-2.5 py-2">
+                          <span className="text-[10px] font-bold text-[#77796D]">$</span>
                           <input
                             type="number"
                             min={0}
@@ -2045,7 +2052,7 @@ export default function App({
                           type="button"
                           onClick={() => handleDeleteCatalogItem(item.id)}
                           aria-label={`Eliminar ${item.name}`}
-                          className="rounded-lg border border-[#E5D9CB] bg-white p-2 text-[#6E5A51] transition hover:border-rose-200 hover:text-[#B91C24]"
+                          className="rounded-lg border border-[#DCD5C8] bg-white p-2 text-[#6E5A51] transition hover:border-rose-200 hover:text-[#B91C24]"
                         >
                           <Trash2 size={14} />
                         </button>
@@ -2058,18 +2065,18 @@ export default function App({
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7CE95] bg-[#FFF6DF] p-4">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 text-[#76551A]">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 text-[#515C49]">
               <AbbaMendBadge />
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold">
-                  * DEMO: los puntos, pedidos y reservas se guardan en este navegador para realizar pruebas.
+                  * DEMO: los beneficios, pedidos y reservas se guardan en este navegador para realizar pruebas.
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-extrabold">
                   <a
                     href="https://wa.me/593981833974"
                     target="_blank"
                     rel="noreferrer"
-                    className="underline decoration-[#76551A]/40 underline-offset-2 hover:text-[#3E2B0D]"
+                    className="underline decoration-[#515C49]/40 underline-offset-2 hover:text-[#3E2B0D]"
                   >
                     WhatsApp: +593 98 183 3974
                   </a>
@@ -2080,7 +2087,7 @@ export default function App({
             <button
               type="button"
               onClick={resetPointsFromZero}
-              className="rounded-lg border border-[#D7BD80] bg-white/70 px-3 py-2 text-[10px] font-extrabold text-[#76551A] transition hover:bg-white"
+              className="rounded-lg border border-[#D7BD80] bg-white/70 px-3 py-2 text-[10px] font-extrabold text-[#515C49] transition hover:bg-white"
             >
               Reiniciar todo a 0
             </button>
@@ -2109,16 +2116,16 @@ export default function App({
                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#8F7968]">
                   Tu pedido · {bookingEnabled ? `${bookingDate} ${bookingTime}` : 'Directo'}
                 </p>
-                <p className="truncate text-lg font-black text-[#251A15]">{money(totalToPay)}</p>
+                <p className="truncate text-lg font-black text-[#242820]">{money(totalToPay)}</p>
               </div>
             </button>
             <div className="hidden text-right sm:block">
               <p className="text-[10px] font-bold text-[#A1762B]">
-                +{earnedPoints} puntos estimados
+                +{earnedPoints} beneficios estimados
               </p>
               {discountAmount > 0 && (
                 <p className="text-[9px] font-bold text-emerald-700">
-                  Canje aplicado (-{money(discountAmount)})
+                  Beneficio aplicado (-{money(discountAmount)})
                 </p>
               )}
             </div>
@@ -2167,7 +2174,7 @@ export default function App({
             </div>
 
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5 sm:p-6">
-              <div className="rounded-2xl border border-[#E6D8C8] bg-[#FCFAF6] p-3.5">
+              <div className="rounded-2xl border border-[#E6D8C8] bg-[#FBF9F4] p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#2A1D16]">
                     <CalendarClock size={14} style={{ color: activeAccent }} /> Horarios y huecos
@@ -2182,7 +2189,7 @@ export default function App({
                         : 'bg-[#E9DCCB] text-[#5A4132]'
                     }`}
                   >
-                    {bookingEnabled ? 'Incluir turno' : 'Solo pedido'}
+                    {bookingEnabled ? 'Incluir turno' : 'Solo consulta'}
                   </button>
                 </div>
 
@@ -2197,21 +2204,21 @@ export default function App({
                           value={customerName}
                           onChange={(e) => setCustomerName(e.target.value)}
                           placeholder="Tu nombre"
-                          className="w-full rounded-xl border border-[#E5D9CB] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D39B28]"
+                          className="w-full rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#A88B5A]"
                         />
                       </label>
                       <label className="block">
                         <span className="mb-1 flex items-center gap-1 text-[9px] font-bold uppercase text-[#806D5F]">
-                          <Scissors size={11} /> Barbero
+                          <Utensils size={11} /> Espacio
                         </span>
                         <select
-                          value={bookingBarber}
-                          onChange={(e) => setBookingBarber(e.target.value)}
-                          className="w-full rounded-xl border border-[#E5D9CB] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D39B28]"
+                          value={bookingChef}
+                          onChange={(e) => setBookingChef(e.target.value)}
+                          className="w-full rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#A88B5A]"
                         >
-                          {config.barbers.map((barber) => (
-                            <option key={barber} value={barber}>
-                              {barber}
+                          {config.chefs.map((chef) => (
+                            <option key={chef} value={chef}>
+                              {chef}
                             </option>
                           ))}
                         </select>
@@ -2224,7 +2231,7 @@ export default function App({
                           type="date"
                           value={bookingDate}
                           onChange={(e) => setBookingDate(e.target.value)}
-                          className="w-full rounded-xl border border-[#E5D9CB] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#D39B28]"
+                          className="w-full rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#A88B5A]"
                         />
                       </label>
                     </div>
@@ -2277,14 +2284,14 @@ export default function App({
                 {cartItems.map(({ item, quantity }) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-3 rounded-2xl border border-[#EDE2D5] bg-white p-3"
+                    className="flex items-center gap-3 rounded-2xl border border-[#E7E0D4] bg-white p-3"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2A1C16] text-[#F4C958]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#303A30] text-[#D7C49D]">
                       {renderCategoryIcon(item.category)}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-extrabold text-[#35251D]">{item.name}</p>
-                      <p className="mt-1 text-[10px] text-[#9A8778]">
+                      <p className="mt-1 text-[10px] text-[#85877B]">
                         {money(item.price)} por unidad
                       </p>
                     </div>
@@ -2310,13 +2317,13 @@ export default function App({
                         <Plus size={13} />
                       </button>
                     </div>
-                    <p className="w-20 text-right text-xs font-black text-[#2C1D16]">
+                    <p className="w-20 text-right text-xs font-black text-[#303A30]">
                       {money(item.price * quantity)}
                     </p>
                   </div>
                 ))}
                 {cartItems.length === 0 && (
-                  <p className="py-8 text-center text-xs text-[#8D7969]">Tu carrito está vacío.</p>
+                  <p className="py-8 text-center text-xs text-[#77796D]">Tu carrito está vacío.</p>
                 )}
               </div>
             </div>
@@ -2329,18 +2336,18 @@ export default function App({
                 </div>
                 {discountAmount > 0 && (
                   <div className="flex justify-between font-bold text-emerald-700">
-                    <span>Canje de fidelidad (-{activeRewardGoal} pts)</span>
+                    <span>Beneficio de cliente (-{activeRewardGoal} pts)</span>
                     <span>-{money(discountAmount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between border-t border-[#E5D7C5] pt-3 text-base font-black text-[#271A14]">
-                  <span>Total</span>
+                <div className="flex justify-between border-t border-[#E5D7C5] pt-3 text-base font-black text-[#242820]">
+                  <span>Valor por confirmar</span>
                   <span>{money(totalToPay)}</span>
                 </div>
                 <p className="text-[10px] font-bold text-[#A1762B]">
                   {isRedeemActive
                     ? `Canjearás ${activeRewardGoal} pts (-${money(discountAmount)}) y sumarás +${earnedPoints} pts (saldo estimado: ${pointsAfterOrder} pts).`
-                    : `Al confirmar sumarás +${earnedPoints} puntos${fastReturnBonus > 0 ? ` (+${fastReturnBonus} por regreso ≤ ${config.loyalty.fastReturnDays}d)` : ''} · saldo estimado: ${pointsAfterOrder} pts.`}
+                    : `Tu solicitud será enviada al restaurante${fastReturnBonus > 0 ? ` (+${fastReturnBonus} por regreso ≤ ${config.loyalty.fastReturnDays}d)` : ''} · saldo estimado: ${pointsAfterOrder} pts.`}
                 </p>
               </div>
               <div className="mt-4 grid grid-cols-[auto_1fr] gap-2">
@@ -2365,9 +2372,9 @@ export default function App({
                   <Send size={15} />{' '}
                   {bookingEnabled
                     ? isSelectedSlotFree
-                      ? `Confirmar hueco ${bookingTime}`
+                      ? `Solicitar reserva · ${bookingTime}`
                       : 'Horario ocupado'
-                    : 'Preparar pedido'}
+                    : 'Solicitar disponibilidad'}
                 </button>
               </div>
             </div>
