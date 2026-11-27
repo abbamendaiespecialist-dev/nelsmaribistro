@@ -846,6 +846,7 @@ export default function App({
             kind: 'redeem' as const,
           }]
         : []),
+      ...prev,
     ]);
     setOrderMessage(`Reserva de ${booking.clientName} confirmada. El cliente ya puede continuar por WhatsApp con el pago.`);
   };
