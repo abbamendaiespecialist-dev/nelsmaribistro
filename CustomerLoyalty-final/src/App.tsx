@@ -1818,6 +1818,138 @@ export default function App({
                 </div>
               </section>
 
+              <section className="min-w-0 w-full overflow-hidden rounded-[1.7rem] border border-[#E9DDCF] bg-white p-4 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="flex h-11 w-11 items-center justify-center rounded-2xl"
+                      style={{ backgroundColor: `${activeAccent}1A`, color: activeAccent }}
+                    >
+                      <Utensils size={21} />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-black text-[#2A1D16]">
+                        {config.catalogHeading} y disponibilidad
+                      </h2>
+                      <p className="text-[10px] text-[#85877B]">
+                        Agrega ítems, edita precios o marca agotados
+                      </p>
+                    </div>
+                  </div>
+                  <span className="rounded-full bg-[#F8F1E6] px-3 py-1.5 text-[10px] font-extrabold text-[#81674F]">
+                    {config.items.length} opciones
+                  </span>
+                </div>
+
+                <div className="mt-4 grid min-w-0 grid-cols-1 gap-2.5 rounded-2xl border border-[#EEE4D8] bg-[#FBF9F4] p-3.5 sm:grid-cols-2">
+                  <input
+                    value={newItemName}
+                    onChange={(e) => setNewItemName(e.target.value)}
+                    placeholder="Nombre del nuevo menú o experiencia"
+                    className="w-full min-w-0 rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#A88B5A]"
+                  />
+                  <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.5"
+                      value={newItemPrice}
+                      onChange={(e) => setNewItemPrice(e.target.value)}
+                      placeholder="Precio ($)"
+                      className="rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs font-bold outline-none focus:border-[#A88B5A]"
+                    />
+                    <select
+                      value={newItemCategory}
+                      onChange={(e) => setNewItemCategory(e.target.value)}
+                      className="rounded-xl border border-[#DCD5C8] bg-white px-2.5 py-2 text-xs font-semibold outline-none focus:border-[#A88B5A]"
+                    >
+                      {config.categories
+                        .filter((c) => c !== 'Todos')
+                        .map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                  <input
+                    value={newItemTag}
+                    onChange={(e) => setNewItemTag(e.target.value)}
+                    placeholder="Etiqueta opcional (ej. Favorito)"
+                    className="rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs outline-none focus:border-[#A88B5A]"
+                  />
+                  <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
+                    <input
+                      value={newItemDesc}
+                      onChange={(e) => setNewItemDesc(e.target.value)}
+                      placeholder="Descripción corta"
+                      className="min-w-0 flex-1 rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs outline-none focus:border-[#A88B5A]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddCatalogItem}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#241914] px-3.5 py-2 text-xs font-extrabold text-white transition hover:opacity-90"
+                    >
+                      <Plus size={14} /> Añadir
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-5 space-y-2.5">
+                  {config.items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex flex-col gap-3 rounded-2xl border border-[#EEE4D8] bg-[#FBF9F4] p-3 sm:flex-row sm:items-center"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-extrabold text-[#35251D]">{item.name}</p>
+                        <p className="mt-1 text-[10px] text-[#9A8777]">
+                          {item.category} · +{Math.floor(item.price * config.loyalty.pointsPerDollar)}{' '}
+                          pts
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 sm:justify-end">
+                        <label className="flex items-center gap-1.5 rounded-lg border border-[#DCD5C8] bg-white px-2.5 py-2">
+                          <span className="text-[10px] font-bold text-[#77796D]">$</span>
+                          <input
+                            type="number"
+                            min={0}
+                            step="0.25"
+                            value={item.price}
+                            aria-label={`Precio de ${item.name}`}
+                            onChange={(event) =>
+                              updateItem(item.id, {
+                                price: Math.max(0, Number(event.target.value) || 0),
+                              })
+                            }
+                            className="w-16 bg-transparent text-xs font-black text-[#35251D] outline-none"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => updateItem(item.id, { available: !item.available })}
+                          className={`min-w-[104px] rounded-lg px-3 py-2 text-[10px] font-extrabold transition ${
+                            item.available
+                              ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                              : 'bg-rose-100 text-rose-800 hover:bg-rose-200'
+                          }`}
+                        >
+                          {item.available ? 'Disponible' : 'Agotado'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCatalogItem(item.id)}
+                          aria-label={`Eliminar ${item.name}`}
+                          className="rounded-lg border border-[#DCD5C8] bg-white p-2 text-[#6E5A51] transition hover:border-rose-200 hover:text-[#B91C24]"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
             </div>
 
             <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1">
@@ -2020,137 +2152,7 @@ Consumo mínimo para canjear ($)
                 </p>
               </section>
 
-              <section className="min-w-0 w-full overflow-hidden rounded-[1.7rem] border border-[#E9DDCF] bg-white p-4 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="flex h-11 w-11 items-center justify-center rounded-2xl"
-                      style={{ backgroundColor: `${activeAccent}1A`, color: activeAccent }}
-                    >
-                      <Utensils size={21} />
-                    </div>
-                    <div>
-                      <h2 className="text-base font-black text-[#2A1D16]">
-                        {config.catalogHeading} y disponibilidad
-                      </h2>
-                      <p className="text-[10px] text-[#85877B]">
-                        Agrega ítems, edita precios o marca agotados
-                      </p>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-[#F8F1E6] px-3 py-1.5 text-[10px] font-extrabold text-[#81674F]">
-                    {config.items.length} opciones
-                  </span>
-                </div>
 
-                <div className="mt-4 grid min-w-0 grid-cols-1 gap-2.5 rounded-2xl border border-[#EEE4D8] bg-[#FBF9F4] p-3.5 sm:grid-cols-2">
-                  <input
-                    value={newItemName}
-                    onChange={(e) => setNewItemName(e.target.value)}
-                    placeholder="Nombre del nuevo menú o experiencia"
-                    className="w-full min-w-0 rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#A88B5A]"
-                  />
-                  <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-                    <input
-                      type="number"
-                      min={0}
-                      step="0.5"
-                      value={newItemPrice}
-                      onChange={(e) => setNewItemPrice(e.target.value)}
-                      placeholder="Precio ($)"
-                      className="rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs font-bold outline-none focus:border-[#A88B5A]"
-                    />
-                    <select
-                      value={newItemCategory}
-                      onChange={(e) => setNewItemCategory(e.target.value)}
-                      className="rounded-xl border border-[#DCD5C8] bg-white px-2.5 py-2 text-xs font-semibold outline-none focus:border-[#A88B5A]"
-                    >
-                      {config.categories
-                        .filter((c) => c !== 'Todos')
-                        .map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-                  <input
-                    value={newItemTag}
-                    onChange={(e) => setNewItemTag(e.target.value)}
-                    placeholder="Etiqueta opcional (ej. Favorito)"
-                    className="rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs outline-none focus:border-[#A88B5A]"
-                  />
-                  <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
-                    <input
-                      value={newItemDesc}
-                      onChange={(e) => setNewItemDesc(e.target.value)}
-                      placeholder="Descripción corta"
-                      className="min-w-0 flex-1 rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs outline-none focus:border-[#A88B5A]"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAddCatalogItem}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#241914] px-3.5 py-2 text-xs font-extrabold text-white transition hover:opacity-90"
-                    >
-                      <Plus size={14} /> Añadir
-                    </button>
-                  </div>
-                </div>
-
-                <div className="mt-5 space-y-2.5">
-                  {config.items.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex flex-col gap-3 rounded-2xl border border-[#EEE4D8] bg-[#FBF9F4] p-3 sm:flex-row sm:items-center"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-extrabold text-[#35251D]">{item.name}</p>
-                        <p className="mt-1 text-[10px] text-[#9A8777]">
-                          {item.category} · +{Math.floor(item.price * config.loyalty.pointsPerDollar)}{' '}
-                          pts
-                        </p>
-                      </div>
-                      <div className="flex items-center justify-between gap-2 sm:justify-end">
-                        <label className="flex items-center gap-1.5 rounded-lg border border-[#DCD5C8] bg-white px-2.5 py-2">
-                          <span className="text-[10px] font-bold text-[#77796D]">$</span>
-                          <input
-                            type="number"
-                            min={0}
-                            step="0.25"
-                            value={item.price}
-                            aria-label={`Precio de ${item.name}`}
-                            onChange={(event) =>
-                              updateItem(item.id, {
-                                price: Math.max(0, Number(event.target.value) || 0),
-                              })
-                            }
-                            className="w-16 bg-transparent text-xs font-black text-[#35251D] outline-none"
-                          />
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => updateItem(item.id, { available: !item.available })}
-                          className={`min-w-[104px] rounded-lg px-3 py-2 text-[10px] font-extrabold transition ${
-                            item.available
-                              ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                              : 'bg-rose-100 text-rose-800 hover:bg-rose-200'
-                          }`}
-                        >
-                          {item.available ? 'Disponible' : 'Agotado'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteCatalogItem(item.id)}
-                          aria-label={`Eliminar ${item.name}`}
-                          className="rounded-lg border border-[#DCD5C8] bg-white p-2 text-[#6E5A51] transition hover:border-rose-200 hover:text-[#B91C24]"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
             </div>
           </div>
 
