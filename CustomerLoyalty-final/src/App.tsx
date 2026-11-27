@@ -123,7 +123,7 @@ export interface RealtimeSyncAdapter {
   }) => void;
 }
 
-const LA_NAVE_CONFIG: BrandConfig = {
+const NELSMARI_CONFIG: BrandConfig = {
   brandName: 'NELSMARI BISTRO',
   taglineSmallItalic: 'Alta cocina · experiencia termal',
   eyebrowBadge: 'Bistró de autor · cocina de fusión',
@@ -140,7 +140,7 @@ const LA_NAVE_CONFIG: BrandConfig = {
     'Alta cocina de autor, sabores de inspiración francesa y argentina, fusión ecuatoriana y coctelería.',
   locationBadge: 'Bistró de autor · Solo con reserva',
   accentColor: '#A88B5A',
-  logoCandidates: ['/nelsmari-bistro.jpg', '/nelsmari-bistro.png'],
+  logoCandidates: ['/nelsmari.jpg'],
   whatsappPhone: '',
   clientLabel: 'Comensal',
   defaultCustomerName: 'Invitado NELSMARI',
@@ -350,7 +350,7 @@ export default function App({
 }) {
   const [initialDemoState] = useState<Partial<DemoPersistedState>>(() => loadDemoState());
   const [config, setConfig] = useState<BrandConfig>(
-    initialDemoState.config ?? LA_NAVE_CONFIG
+    initialDemoState.config ?? NELSMARI_CONFIG
   );
 
   const [mode, setMode] = useState<ViewMode>('client');
@@ -360,7 +360,7 @@ export default function App({
   const [cartOpen, setCartOpen] = useState(false);
 
   const [customerName, setCustomerName] = useState<string>(
-    initialDemoState.customerName ?? LA_NAVE_CONFIG.defaultCustomerName
+    initialDemoState.customerName ?? NELSMARI_CONFIG.defaultCustomerName
   );
   const [customerPoints, setCustomerPoints] = useState<number>(initialDemoState.customerPoints ?? 0);
   const [customerVisits, setCustomerVisits] = useState<number>(initialDemoState.customerVisits ?? 0);
@@ -376,7 +376,7 @@ export default function App({
   const [bookingEnabled, setBookingEnabled] = useState<boolean>(initialDemoState.bookingEnabled ?? true);
   const [bookingDate, setBookingDate] = useState<string>(() => defaultBookingDate());
   const [bookingTime, setBookingTime] = useState<string>('17:00');
-  const [bookingChef, setBookingChef] = useState<string>(LA_NAVE_CONFIG.chefs[0]);
+  const [bookingChef, setBookingChef] = useState<string>(NELSMARI_CONFIG.chefs[0]);
 
   const [newItemName, setNewItemName] = useState('');
   const [newItemPrice, setNewItemPrice] = useState('10');
@@ -896,18 +896,30 @@ export default function App({
         }
         .ember-dot { animation: emberFloat 3.4s ease-in-out infinite; }
         .card-in { animation: cardIn .35s ease-out both; }
-        .fine-dining-texture {
-          background-image: linear-gradient(90deg, rgba(32,40,32,.94), rgba(32,40,32,.82)),
-            url('https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1400&q=80');
+        .nelsmari-hero-texture {
+          background-image:
+            linear-gradient(100deg, rgba(18,27,21,.92) 0%, rgba(28,38,29,.78) 48%, rgba(28,34,27,.34) 100%),
+            url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=2000&q=85');
+          background-size: cover;
+          background-position: center 54%;
+        }
+        .nelsmari-menu-texture {
+          background-image:
+            linear-gradient(105deg, rgba(246,243,234,.97) 0%, rgba(239,235,222,.93) 58%, rgba(223,218,199,.84) 100%),
+            url('https://images.unsplash.com/photo-1515003197210-e0cd7184f8b5?auto=format&fit=crop&w=1500&q=80');
           background-size: cover;
           background-position: center;
+        }
+        .nelsmari-wordmark {
+          font-family: Georgia, 'Times New Roman', serif;
+          letter-spacing: .13em;
         }
         .hide-scrollbar { scrollbar-width: none; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         button, input, select { -webkit-tap-highlight-color: transparent; }
       `}</style>
 
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#202820]/95 text-white shadow-[0_8px_28px_rgba(24,16,12,0.18)] backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[#D8D0BC] bg-[#F5F2EA]/95 text-[#263329] shadow-[0_8px_28px_rgba(48,48,34,0.09)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <BrandLogoBadge
@@ -917,35 +929,35 @@ export default function App({
               size={45}
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-black tracking-[0.08em] text-white sm:text-base">
+              <p className="nelsmari-wordmark truncate text-sm font-black text-[#263329] sm:text-base">
                 {config.brandName}
               </p>
-              <p className="truncate text-[10px] italic text-[#E9B94F] sm:text-xs">
+              <p className="truncate text-[10px] italic text-[#8A7046] sm:text-xs">
                 {config.taglineSmallItalic}
               </p>
             </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-[#E8B94B]/25 bg-[#E8B94B]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F8D77A] sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-[#9A865B]/35 bg-[#E8E1D0] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#59634C] sm:inline-flex">
               <span
                 className="h-1.5 w-1.5 rounded-full"
                 style={{
-                  backgroundColor: activeAccent,
+                  backgroundColor: '#B6A276',
                   boxShadow: `0 0 8px ${activeAccent}`,
                 }}
               />
               {freeSlotsCount} huecos libres
             </span>
 
-            <div className="flex rounded-xl border border-white/10 bg-white/5 p-1">
+            <div className="flex rounded-xl border border-[#D8D0BC] bg-white/75 p-1">
               <button
                 type="button"
                 onClick={() => setMode('client')}
                 className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-bold transition sm:px-3 ${
                   mode === 'client'
                     ? 'shadow-lg'
-                    : 'text-white/65 hover:bg-white/10 hover:text-white'
+                    : 'text-[#65705E] hover:bg-[#E8E3D7] hover:text-[#263329]'
                 }`}
                 style={
                   mode === 'client'
@@ -965,8 +977,8 @@ export default function App({
                 onClick={() => setMode('owner')}
                 className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-bold transition sm:px-3 ${
                   mode === 'owner'
-                    ? 'bg-[#A88B5A] text-[#21160F] shadow-lg shadow-[#A88B5A]/20'
-                    : 'text-white/65 hover:bg-white/10 hover:text-white'
+                    ? 'bg-[#59664D] text-[#F8F5EC] shadow-lg shadow-[#59664D]/20'
+                    : 'text-[#65705E] hover:bg-[#E8E3D7] hover:text-[#263329]'
                 }`}
               >
                 <SlidersHorizontal size={14} />
@@ -980,22 +992,22 @@ export default function App({
 
       {mode === 'client' ? (
         <main className="mx-auto max-w-7xl px-4 pb-12 pt-5 sm:px-6 sm:pt-8 lg:px-8">
-          <section className="card-in relative isolate overflow-hidden rounded-[2rem] bg-[#1B120F] shadow-[0_24px_65px_rgba(54,25,16,0.2)]">
+          <section className="nelsmari-hero-texture card-in relative isolate overflow-hidden rounded-[2rem] border border-[#A99770]/40 bg-[#20291F] shadow-[0_26px_70px_rgba(37,43,32,0.22)]">
             <div
               className="absolute inset-0 -z-10"
               style={{
-                background: `radial-gradient(ellipse at 80% 20%, ${activeAccent}66, transparent 44%), radial-gradient(ellipse at 4% 100%, rgba(215,147,32,0.2), transparent 44%)`,
+                background: `radial-gradient(ellipse at 82% 18%, ${activeAccent}55, transparent 42%), linear-gradient(90deg, rgba(19,29,22,.12), rgba(19,29,22,.02))`,
               }}
             />
             <div
               className="ember-dot absolute right-[22%] top-8 -z-10 h-2 w-2 rounded-full blur-[1px]"
-              style={{ backgroundColor: '#F9C54F' }}
+              style={{ backgroundColor: '#D7C49D' }}
             />
             <div
               className="ember-dot absolute right-[12%] top-24 -z-10 h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: activeAccent }}
             />
-            <div className="ember-dot absolute bottom-8 right-[48%] -z-10 h-2 w-2 rounded-full bg-[#F9C54F]" />
+            <div className="ember-dot absolute bottom-8 right-[48%] -z-10 h-2 w-2 rounded-full bg-[#D7C49D]" />
 
             <div className="grid items-center gap-5 p-5 sm:grid-cols-[1fr_auto] sm:gap-8 sm:p-8 lg:p-10">
               <div className="order-2 sm:order-1">
@@ -1004,7 +1016,7 @@ export default function App({
                   style={{
                     borderColor: `${activeAccent}55`,
                     backgroundColor: `${activeAccent}22`,
-                    color: '#F6D36D',
+                    color: '#E8D7A9',
                   }}
                 >
                   <Sparkles size={13} /> {config.eyebrowBadge}
@@ -1051,21 +1063,21 @@ export default function App({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 border-t border-white/10 bg-black/15 px-4 py-3 text-center sm:px-8">
-              <div className="flex items-center justify-center gap-1.5 text-[10px] font-semibold text-[#E7D6C5] sm:text-xs">
+            <div className="grid grid-cols-3 border-t border-[#D7C49D]/25 bg-[#17231B]/65 px-4 py-3 text-center backdrop-blur-sm sm:px-8">
+              <div className="flex items-center justify-center gap-1.5 text-[10px] font-semibold text-[#F0E9D8] sm:text-xs">
                 <Sparkles size={13} className="text-[#F2BD43]" /> {config.pillarOne}
               </div>
-              <div className="flex items-center justify-center gap-1.5 border-x border-white/10 text-[10px] font-semibold text-[#E7D6C5] sm:text-xs">
+              <div className="flex items-center justify-center gap-1.5 border-x border-white/10 text-[10px] font-semibold text-[#F0E9D8] sm:text-xs">
                 <CalendarClock size={13} className="text-[#F2BD43]" /> {config.pillarTwo}
               </div>
-              <div className="flex items-center justify-center gap-1.5 text-[10px] font-semibold text-[#E7D6C5] sm:text-xs">
+              <div className="flex items-center justify-center gap-1.5 text-[10px] font-semibold text-[#F0E9D8] sm:text-xs">
                 <Crown size={13} className="text-[#F2BD43]" /> {config.pillarThree}
               </div>
             </div>
           </section>
 
           <section className="mt-7 grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
-            <div className="fine-dining-texture relative overflow-hidden rounded-[1.75rem] border border-[#49342A] bg-[#241914] p-5 text-white shadow-[0_18px_40px_rgba(49,28,20,0.14)] sm:p-6">
+            <div className="nelsmari-menu-texture relative overflow-hidden rounded-[1.75rem] border border-[#C9BEA5] bg-[#F2EEE3] p-5 text-[#263329] shadow-[0_18px_40px_rgba(49,48,34,0.12)] sm:p-6">
               <div
                 className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full blur-3xl"
                 style={{ backgroundColor: `${activeAccent}38` }}
@@ -1073,27 +1085,27 @@ export default function App({
               <div className="relative">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E3B64C]/25 bg-[#E3B64C]/10 text-[#F5CE68]">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#9A865B]/35 bg-[#E7E0CF] text-[#687455]">
                       <Award size={23} />
                     </div>
                     <div>
-                      <SectionEyebrow accentColor="#F5CE68">
+                      <SectionEyebrow accentColor="#687455">
                         NELSMARI · Experiencia gastronómica
                       </SectionEyebrow>
-                      <h2 className="text-lg font-black tracking-tight text-white sm:text-xl">
+                      <h2 className="text-lg font-black tracking-tight text-[#263329] sm:text-xl">
                         Una mesa reservada para disfrutar
                       </h2>
-                      <p className="mt-1 text-xs text-[#CDBEB1]">
+                      <p className="mt-1 text-xs text-[#626957]">
                         Tu solicitud de reserva nos permite preparar{' '}
-                        <strong className="text-[#F6D36D]">
+                        <strong className="text-[#8A7046]">
                           tu experiencia
                         </strong>{' '}
                         ·{' '}
-                        <strong className="text-emerald-300">
+                        <strong className="text-[#657B57]">
                           menú de autor
                         </strong>{' '}
                         y disponibilidad
-                        <strong className="text-[#F6D36D]">
+                        <strong className="text-[#8A7046]">
                           confirmadas por el equipo
                         </strong>
                         .
@@ -1105,7 +1117,7 @@ export default function App({
                     className={`inline-flex items-center rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider ${
                       isFrequentCustomer
                         ? 'bg-[#E0AE3E] text-[#24170F]'
-                        : 'border border-white/15 bg-black/25 text-white/80'
+                        : 'border border-[#9C927C]/40 bg-white/65 text-[#58624F]'
                     }`}
                   >
                     {isFrequentCustomer ? 'Comensal recurrente' : 'Nuevo comensal'} · {projectedVisits}{' '}
@@ -1115,15 +1127,15 @@ export default function App({
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D2CCBE]">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#727665]">
                       {config.clientLabel}: {activeClientLabel} · Perfil de cliente ·
                       Experiencia actual: {cartItems.length} selección(es)
                     </p>
                     <div className="mt-1 flex flex-wrap items-baseline gap-2">
-                      <span className="text-4xl font-black tracking-tight text-white sm:text-5xl">
+                      <span className="text-4xl font-black tracking-tight text-[#263329] sm:text-5xl">
                         {previewPoints}
                       </span>
-                      <span className="text-sm font-bold text-[#C7AD7A]">
+                      <span className="text-sm font-bold text-[#8A7046]">
                         beneficios {earnedPoints > 0 ? 'proyectados' : 'acumulados'}
                       </span>
                       {earnedPoints > 0 && (
