@@ -72,7 +72,10 @@ interface AppointmentBooking {
   timeSlot: string;
   servicesSummary: string;
   totalUsd: number;
-  status: 'Registrada en demo';
+  status: 'Pendiente de confirmación' | 'Confirmada' | 'Registrada en demo';
+  earnedPoints?: number;
+  redeemedPoints?: number;
+  discountUsd?: number;
 }
 
 interface BrandConfig {
@@ -753,61 +756,13 @@ export default function App({
       return;
     }
 
-    const phone = config.whatsappPhone.replace(/\D/g, '');
     const didRedeem = isRedeemActive;
     const redeemedPoints = didRedeem ? Math.min(previewPoints, activeRewardGoal) : 0;
-    const updatedPoints = Math.max(0, previewPoints - redeemedPoints);
     const confirmedAt = Date.now();
     const activeClient = customerName.trim() || config.defaultCustomerName;
-
     const servicesSummary = cartItems
       .map(({ item, quantity }) => `${quantity}x ${item.name}`)
       .join(', ');
-
-    const bookingLine = bookingEnabled
-      ? `Cita 24/7: ${bookingDate} a las ${bookingTime} · ${bookingChef} · Cliente: ${activeClient}`
-      : 'Solicitud de reserva y experiencia gastronómica';
-
-    const orderLines = cartItems.map(
-      ({ item, quantity }) =>
-        `• ${quantity} x ${item.name} — ${money(item.price * quantity)}`
-    );
-
-    const message = [
-      `Hola ${config.brandName}, deseo consultar disponibilidad para esta experiencia:`,
-      bookingLine,
-      ...orderLines,
-      `Subtotal: ${money(subtotal)}`,
-      ...(discountAmount > 0
-        ? [`Beneficio de cliente (-${redeemedPoints} pts): -${money(discountAmount)}`]
-        : []),
-      `Valor de la experiencia: ${money(totalToPay)}`,
-      `Beneficios ganados: +${earnedPoints}${fastReturnBonus > 0 ? ` (incluye +${fastReturnBonus} pts por regreso ≤ ${config.loyalty.fastReturnDays}d)` : ''}`,
-      `Saldo tras canje: ${updatedPoints} pts`,
-    ].join('\n');
-
-    const newEntries: PointTransaction[] = [
-      {
-        id: `tx-${confirmedAt}-1`,
-        createdAt: nowTimeLabel(),
-        label: `${bookingEnabled ? `Cita ${bookingDate} ${bookingTime}` : 'Orden'} · ${activeClient} · ${money(totalToPay)}${fastReturnBonus > 0 ? ` · +${fastReturnBonus} regreso ≤ ${config.loyalty.fastReturnDays}d` : ''}`,
-        pointsDelta: earnedPoints,
-        amountUsd: totalToPay,
-        kind: 'purchase',
-      },
-      ...(didRedeem
-        ? [
-            {
-              id: `tx-${confirmedAt}-2`,
-              createdAt: nowTimeLabel(),
-              label: `Canje (-${redeemedPoints} pts · -${money(discountAmount)}): ${activeRewardTitle}`,
-              pointsDelta: -redeemedPoints,
-              amountUsd: -discountAmount,
-              kind: 'redeem' as const,
-            },
-          ]
-        : []),
-    ];
 
     if (bookingEnabled) {
       setBookings((prev) => [
@@ -819,32 +774,80 @@ export default function App({
           timeSlot: bookingTime,
           servicesSummary,
           totalUsd: totalToPay,
-          status: 'Registrada en demo',
+          status: 'Pendiente de confirmación',
+          earnedPoints,
+          redeemedPoints,
+          discountUsd: discountAmount,
         },
         ...prev,
       ]);
+      setOrderMessage(
+        `Solicitud enviada. NELSMARI debe confirmar la disponibilidad. Tu reserva todavía no está confirmada y los puntos se acreditarán cuando el dueño la confirme.`
+      );
+    } else {
+      const updatedPoints = Math.max(0, previewPoints - redeemedPoints);
+      const newEntries: PointTransaction[] = [
+        {
+          id: `tx-${confirmedAt}`,
+          createdAt: nowTimeLabel(),
+          label: `Orden · ${activeClient} · ${money(totalToPay)}`,
+          pointsDelta: earnedPoints - redeemedPoints,
+          amountUsd: totalToPay,
+          kind: 'purchase',
+        },
+      ];
+      setCustomerPoints(updatedPoints);
+      setCustomerVisits((prev) => prev + 1);
+      setLastVisitTimestamp(confirmedAt);
+      setTotalSpend((prev) => Number((prev + totalToPay).toFixed(2)));
+      setTransactions((prev) => [...newEntries, ...prev]);
+      setOrderMessage(`Solicitud registrada en esta demo. Saldo estimado: ${updatedPoints} pts.`);
     }
 
-    setCustomerPoints(updatedPoints);
-    setCustomerVisits((prev) => prev + 1);
-    setLastVisitTimestamp(confirmedAt);
-    setTotalSpend((prev) => Number((prev + totalToPay).toFixed(2)));
-    setTransactions((prev) => [...newEntries, ...prev]);
     setRedeemReward(false);
     setCart({});
     setCartOpen(false);
+  };
 
-    if (phone.length >= 8) {
-      window.open(
-        `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
-        '_blank',
-        'noopener,noreferrer'
-      );
-    }
+  const handleConfirmBooking = (bookingId: string) => {
+    const booking = bookings.find((entry) => entry.id === bookingId);
+    if (!booking || booking.status === 'Confirmada') return;
 
-    setOrderMessage(
-      `${bookingEnabled ? `Solicitud de cita preparada para ${activeClient} el ${bookingDate} a las ${bookingTime} (${bookingChef}). ` : ''}Sumaste +${earnedPoints} pts${didRedeem ? ` y canjeaste -${redeemedPoints} pts (-${money(discountAmount)})` : ''}. Registro de demostración: ${updatedPoints} pts.`
+    const confirmedAt = Date.now();
+    const earned = Math.max(0, booking.earnedPoints ?? Math.floor(booking.totalUsd));
+    const redeemed = Math.max(0, booking.redeemedPoints ?? 0);
+    const netPoints = Math.max(0, earned - redeemed);
+
+    setBookings((prev) =>
+      prev.map((entry) =>
+        entry.id === bookingId ? { ...entry, status: 'Confirmada' } : entry
+      )
     );
+    setCustomerPoints((prev) => Math.max(0, prev + netPoints));
+    setCustomerVisits((prev) => prev + 1);
+    setLastVisitTimestamp(confirmedAt);
+    setTotalSpend((prev) => Number((prev + booking.totalUsd).toFixed(2)));
+    setTransactions((prev) => [
+      {
+        id: `tx-confirm-${confirmedAt}`,
+        createdAt: nowTimeLabel(),
+        label: `Reserva confirmada · ${booking.clientName} · ${money(booking.totalUsd)}`,
+        pointsDelta: netPoints,
+        amountUsd: booking.totalUsd,
+        kind: 'purchase',
+      },
+      ...(redeemed > 0
+        ? [{
+            id: `tx-redeem-${confirmedAt}`,
+            createdAt: nowTimeLabel(),
+            label: `Canje aplicado al confirmar reserva`,
+            pointsDelta: -redeemed,
+            amountUsd: -(booking.discountUsd ?? 0),
+            kind: 'redeem' as const,
+          }]
+        : []),
+    ]);
+    setOrderMessage(`Reserva de ${booking.clientName} confirmada. El cliente ya puede continuar por WhatsApp con el pago.`);
   };
 
   const handleManualPointsAdjust = (delta: number) => {
@@ -1535,7 +1538,7 @@ export default function App({
             <div className="mt-7 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950 shadow-sm">
               <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-700" size={20} />
               <div className="flex-1">
-                <p className="text-xs font-extrabold">Actualización en tiempo real</p>
+                <p className="text-xs font-extrabold">Estado de la solicitud</p>
                 <p className="mt-1 text-xs leading-5">{orderMessage}</p>
               </div>
               <button
@@ -1547,6 +1550,53 @@ export default function App({
                 <X size={16} />
               </button>
             </div>
+          )}
+
+          {bookings.length > 0 && (
+            <section className="mt-6 space-y-3 rounded-2xl border border-[#E6D8C8] bg-white p-4 shadow-sm">
+              <div>
+                <h2 className="text-sm font-black text-[#2A1D16]">Mis solicitudes de reserva</h2>
+                <p className="mt-1 text-[10px] text-[#77685B]">El equipo de NELSMARI revisará tu solicitud. El pago se coordina después de la confirmación.</p>
+              </div>
+              {bookings.map((bk) => {
+                const phone = config.whatsappPhone.replace(/\D/g, '');
+                const paymentMessage = [
+                  `Hola NELSMARI, mi reserva ya fue confirmada. Quiero coordinar el pago.`,
+                  `Nombre: ${bk.clientName}`,
+                  `Fecha: ${bk.date} · Hora: ${bk.timeSlot}`,
+                  `Espacio: ${bk.chef}`,
+                  `Experiencias: ${bk.servicesSummary}`,
+                  `Total por pagar: ${money(bk.totalUsd)}`,
+                ].join('\n');
+                return (
+                  <div key={bk.id} className="min-w-0 rounded-xl border border-[#EEE4D8] bg-[#FBF9F4] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-extrabold text-[#35251D]">{bk.date} · {bk.timeSlot}</p>
+                      <span className={`rounded-full px-2 py-1 text-[9px] font-extrabold ${bk.status === 'Confirmada' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}>
+                        {bk.status}
+                      </span>
+                    </div>
+                    <p className="mt-1 break-words text-[10px] text-[#665548]">{bk.servicesSummary} · {money(bk.totalUsd)}</p>
+                    {bk.status === 'Confirmada' ? (
+                      phone.length >= 8 ? (
+                        <a
+                          href={`https://wa.me/${phone}?text=${encodeURIComponent(paymentMessage)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-[#245B3D] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#19472F] sm:w-auto"
+                        >
+                          Continuar por WhatsApp para pagar
+                        </a>
+                      ) : (
+                        <p className="mt-2 text-[10px] font-semibold text-[#8A5A24]">La reserva está confirmada. El negocio debe configurar su número de WhatsApp en Administración para habilitar el pago.</p>
+                      )
+                    ) : (
+                      <p className="mt-2 text-[10px] font-semibold text-[#8A5A24]">Esperando confirmación del dueño. Aún no realices el pago.</p>
+                    )}
+                  </div>
+                );
+              })}
+            </section>
           )}
 
           <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#E4D7C8] pt-6 text-center sm:flex-row sm:text-left">
@@ -1570,7 +1620,7 @@ export default function App({
           </div>
         </main>
       ) : (
-        <main className="mx-auto max-w-6xl px-4 pb-12 pt-7 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full min-w-0 max-w-6xl overflow-x-hidden px-4 pb-12 pt-7 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col justify-between gap-3 rounded-[1.5rem] border border-[#E6D8C8] bg-white/90 p-4 shadow-sm sm:flex-row sm:items-end sm:p-5">
             <div>
               <h1 className="text-3xl font-black tracking-[-0.04em] text-[#242820] sm:text-4xl">
@@ -1594,9 +1644,9 @@ export default function App({
             </button>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-[0.78fr_1.22fr]">
-            <div className="space-y-5">
-              <section className="h-fit rounded-[1.7rem] border border-[#E9DDCF] bg-white p-5 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
+            <div className="min-w-0 space-y-5">
+              <section className="h-fit min-w-0 rounded-[1.7rem] border border-[#E9DDCF] bg-white p-5 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
                     <div
@@ -1680,9 +1730,22 @@ export default function App({
                             {bk.date} · {bk.timeSlot}
                           </span>
                           <div className="flex items-center gap-1.5">
-                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-extrabold text-emerald-800">
+                            <span className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold ${
+                              bk.status === 'Confirmada'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-amber-100 text-amber-900'
+                            }`}>
                               {bk.status}
                             </span>
+                            {bk.status !== 'Confirmada' && (
+                              <button
+                                type="button"
+                                onClick={() => handleConfirmBooking(bk.id)}
+                                className="rounded-md bg-emerald-700 px-2 py-1 text-[9px] font-extrabold text-white hover:bg-emerald-800"
+                              >
+                                Confirmar
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => handleCancelBooking(bk.id)}
@@ -1777,8 +1840,8 @@ export default function App({
               </section>
             </div>
 
-            <div className="space-y-5">
-              <section className="rounded-[1.7rem] border border-[#E9DDCF] bg-white p-5 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
+            <div className="min-w-0 space-y-5">
+              <section className="min-w-0 rounded-[1.7rem] border border-[#E9DDCF] bg-white p-5 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0D4] text-[#AB711D]">
@@ -1973,11 +2036,11 @@ Consumo mínimo para canjear ($)
                   </label>
                 </div>
                 <p className="mt-3 rounded-xl border border-[#D9E2D2] bg-[#F2F6EF] px-3 py-2.5 text-[10px] leading-relaxed text-[#4D6048]">
-                  Regla sugerida: 1 punto por cada $1 pagado. Los beneficios se calculan al seleccionar productos y se registran al enviar la solicitud de prueba. El descuento aplicado nunca supera el 10% del subtotal; configura precios y márgenes antes de activar el programa real.
+                  Regla sugerida: 1 punto por cada $1 pagado. Los beneficios se proyectan al seleccionar productos y se acreditan únicamente cuando el dueño confirma la reserva. El descuento aplicado nunca supera el 10% del subtotal; configura precios y márgenes antes de activar el programa real.
                 </p>
               </section>
 
-              <section className="min-w-0 overflow-hidden rounded-[1.7rem] border border-[#E9DDCF] bg-white p-4 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
+              <section className="min-w-0 w-full overflow-hidden rounded-[1.7rem] border border-[#E9DDCF] bg-white p-4 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
                     <div
@@ -2000,14 +2063,14 @@ Consumo mínimo para canjear ($)
                   </span>
                 </div>
 
-                <div className="mt-4 grid gap-2.5 rounded-2xl border border-[#EEE4D8] bg-[#FBF9F4] p-3.5 sm:grid-cols-2">
+                <div className="mt-4 grid min-w-0 grid-cols-1 gap-2.5 rounded-2xl border border-[#EEE4D8] bg-[#FBF9F4] p-3.5 sm:grid-cols-2">
                   <input
                     value={newItemName}
                     onChange={(e) => setNewItemName(e.target.value)}
                     placeholder="Nombre del nuevo menú o experiencia"
-                    className="rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#A88B5A]"
+                    className="w-full min-w-0 rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#A88B5A]"
                   />
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
                     <input
                       type="number"
                       min={0}
@@ -2037,7 +2100,7 @@ Consumo mínimo para canjear ($)
                     placeholder="Etiqueta opcional (ej. Favorito)"
                     className="rounded-xl border border-[#DCD5C8] bg-white px-3 py-2 text-xs outline-none focus:border-[#A88B5A]"
                   />
-                  <div className="flex gap-2">
+                  <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
                     <input
                       value={newItemDesc}
                       onChange={(e) => setNewItemDesc(e.target.value)}
