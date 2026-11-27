@@ -155,14 +155,14 @@ const NELSMARI_CONFIG: BrandConfig = {
   timeSlots247: ['12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'],
   categories: ['Todos', 'Menú degustación', 'Platos de autor', 'Piscina termal', 'Coctelería'],
   loyalty: {
-    pointsPerDollar: 0,
-    frequentVisitsThreshold: 99,
-    rewardGoal: 999999,
-    rewardTitle: 'Experiencia especial NELSMARI',
-    rewardDiscount: 0,
-    minOrderForBaseReward: 999999,
-    fastReturnDays: 21,
-    fastReturnBonusPoints: 0,
+    pointsPerDollar: 1,
+    frequentVisitsThreshold: 3,
+    rewardGoal: 150,
+    rewardTitle: 'Cortesía NELSMARI',
+    rewardDiscount: 5,
+    minOrderForBaseReward: 50,
+    fastReturnDays: 30,
+    fastReturnBonusPoints: 10,
   },
   items: [
     {
@@ -331,7 +331,7 @@ type DemoPersistedState = {
   bookingEnabled: boolean;
 };
 
-const DEMO_STORAGE_KEY = 'lanave-chefshop-demo-v1';
+const DEMO_STORAGE_KEY = 'nelsmari-bistro-demo-v2';
 
 function loadDemoState(): Partial<DemoPersistedState> {
   if (typeof window === 'undefined') return {};
@@ -380,7 +380,7 @@ export default function App({
 
   const [newItemName, setNewItemName] = useState('');
   const [newItemPrice, setNewItemPrice] = useState('10');
-  const [newItemCategory, setNewItemCategory] = useState<string>('Platos & Cocina');
+  const [newItemCategory, setNewItemCategory] = useState<string>('Platos de autor');
   const [newItemTag, setNewItemTag] = useState('');
   const [newItemDesc, setNewItemDesc] = useState('');
 
@@ -592,11 +592,12 @@ export default function App({
   }, [lastVisitTimestamp]);
 
   const qualifiesFastReturn = useMemo(() => {
-    if (itemCount <= 0 || customerVisits < 1) return false;
+    if (itemCount <= 0 || subtotal <= 0 || customerVisits < 1) return false;
     if (elapsedDaysSinceLastVisit === null) return true;
     return elapsedDaysSinceLastVisit <= Math.max(1, config.loyalty.fastReturnDays);
   }, [
     itemCount,
+    subtotal,
     customerVisits,
     elapsedDaysSinceLastVisit,
     config.loyalty.fastReturnDays,
@@ -612,48 +613,40 @@ export default function App({
   const projectedVisits = customerVisits + (itemCount > 0 ? 1 : 0);
 
   const rewardLadder = useMemo<LoyaltyTierReward[]>(() => {
-    const baseGoal = Math.max(20, config.loyalty.rewardGoal);
-    const secondGoal = Math.max(baseGoal + 60, Math.round(baseGoal * 1.65));
-    const thirdGoal = Math.max(secondGoal + 60, Math.round(baseGoal * 2.3));
-
-    const baseDiscount = Math.max(0.5, config.loyalty.rewardDiscount);
-    const secondDiscount = Number((baseDiscount * 2).toFixed(2));
-    const thirdDiscount = Number((baseDiscount * 3.2).toFixed(2));
-
-    const baseMinOrder = Math.max(5, config.loyalty.minOrderForBaseReward);
-    const secondMinOrder = Math.max(baseMinOrder + 4, Math.round(baseMinOrder * 1.5));
-    const thirdMinOrder = Math.max(secondMinOrder + 4, Math.round(baseMinOrder * 1.9));
+    const baseGoal = Math.max(50, config.loyalty.rewardGoal);
+    const baseDiscount = Math.max(0, config.loyalty.rewardDiscount);
+    const baseMinOrder = Math.max(10, config.loyalty.minOrderForBaseReward);
 
     return [
       {
         id: 'tier-1',
         pointsRequired: baseGoal,
         title: config.loyalty.rewardTitle,
-        benefitSummary: `-${money(baseDiscount)} desde ${money(baseMinOrder)} de consumo.`,
+        benefitSummary: `-${money(baseDiscount)} en consumos desde ${money(baseMinOrder)}.`,
         discountUsd: baseDiscount,
         minOrderUsd: baseMinOrder,
       },
       {
         id: 'tier-2',
-        pointsRequired: secondGoal,
-        title: `Frecuente NELSMARI · -${money(secondDiscount)} (mín. ${money(secondMinOrder)})`,
-        benefitSummary: `-${money(secondDiscount)} desde ${money(secondMinOrder)} de consumo.`,
-        discountUsd: secondDiscount,
-        minOrderUsd: secondMinOrder,
+        pointsRequired: baseGoal * 2,
+        title: 'Experiencia Preferente NELSMARI',
+        benefitSummary: `-${money(baseDiscount * 2)} en consumos desde ${money(baseMinOrder * 2)}.`,
+        discountUsd: Number((baseDiscount * 2).toFixed(2)),
+        minOrderUsd: Number((baseMinOrder * 2).toFixed(2)),
       },
       {
         id: 'tier-3',
-        pointsRequired: thirdGoal,
-        title: `Socio VIP · -${money(thirdDiscount)} (mín. ${money(thirdMinOrder)})`,
-        benefitSummary: `-${money(thirdDiscount)} desde ${money(thirdMinOrder)} de consumo.`,
-        discountUsd: thirdDiscount,
-        minOrderUsd: thirdMinOrder,
+        pointsRequired: baseGoal * 4,
+        title: 'Experiencia Signature NELSMARI',
+        benefitSummary: `-${money(baseDiscount * 3)} en consumos desde ${money(baseMinOrder * 3)}.`,
+        discountUsd: Number((baseDiscount * 3).toFixed(2)),
+        minOrderUsd: Number((baseMinOrder * 3).toFixed(2)),
       },
-    ].sort((a, b) => b.pointsRequired - a.pointsRequired);
+    ];
   }, [config.loyalty]);
 
   const unlockedTier = useMemo(
-    () => rewardLadder.find((tier) => previewPoints >= tier.pointsRequired) || null,
+    () => [...rewardLadder].sort((a, b) => b.pointsRequired - a.pointsRequired).find((tier) => previewPoints >= tier.pointsRequired) || null,
     [rewardLadder, previewPoints]
   );
 
@@ -690,7 +683,7 @@ export default function App({
 
   const progressWidth = Math.min(100, (previewPoints / Math.max(1, activeRewardGoal)) * 100);
 
-  const maxSafeDiscountByMargin = Number((subtotal * 0.35).toFixed(2));
+  const maxSafeDiscountByMargin = Number((subtotal * 0.10).toFixed(2));
   const potentialDiscountAmount =
     subtotal > 0
       ? Math.min(subtotal, activeRewardDiscount, maxSafeDiscountByMargin)
@@ -1136,7 +1129,7 @@ export default function App({
                         {previewPoints}
                       </span>
                       <span className="text-sm font-bold text-[#8A7046]">
-                        beneficios {earnedPoints > 0 ? 'proyectados' : 'acumulados'}
+                        puntos {earnedPoints > 0 ? 'por esta selección' : 'acumulados'}
                       </span>
                       {earnedPoints > 0 && (
                         <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] font-bold text-emerald-300">
@@ -1167,9 +1160,11 @@ export default function App({
                 </div>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#D2CCBE]">
                   <span>
-                    {unlockedTier
-                      ? `Meta alcanzada: ${activeRewardTitle}`
-                      : `Te faltan ${Math.max(0, activeRewardGoal - previewPoints)} beneficios (~${money(Math.ceil(Math.max(0, activeRewardGoal - previewPoints) / Math.max(1, config.loyalty.pointsPerDollar)))} de consumo)`}
+                    {itemCount === 0
+                      ? 'Agrega un menú o experiencia para calcular los puntos de esta compra.'
+                      : unlockedTier
+                        ? `Meta alcanzada: ${activeRewardTitle}`
+                        : `Te faltan ${Math.max(0, activeRewardGoal - previewPoints).toLocaleString('es-EC')} pts · consumo estimado: ${money(Math.ceil(Math.max(0, activeRewardGoal - previewPoints) / Math.max(1, config.loyalty.pointsPerDollar)))}`}
                   </span>
                   <span>{Math.round(progressWidth)}% completado</span>
                 </div>
@@ -1201,15 +1196,17 @@ export default function App({
                     <Gift size={17} className="shrink-0 text-[#F4CE69]" />
                     <div>
                       <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#C7AD7A]">
-                        Experiencias especiales (-{activeRewardGoal} pts → -{money(activeRewardDiscount)} · mín.{' '}
+                        Beneficio disponible (-{activeRewardGoal.toLocaleString('es-EC')} pts → -{money(activeRewardDiscount)} · mín.{' '}
                         {money(activeRewardMinOrder)})
                       </p>
                       <p className="mt-0.5 text-xs font-semibold text-white">
                         {activeRewardTitle}
                       </p>
                       <p className="mt-1 text-[10px] text-[#D2CCBE]">
-                        {subtotal <= 0
-                          ? `Agrega al menos ${money(activeRewardMinOrder)} para canjear ${money(activeRewardDiscount)} y dejar tu saldo en ${Math.max(0, previewPoints - activeRewardGoal)} pts.`
+                        {itemCount === 0
+                          ? 'Selecciona un menú o experiencia para activar el cálculo de fidelización.'
+                          : subtotal <= 0
+                            ? 'El negocio debe configurar el precio de este menú para calcular puntos y canjes.'
                           : !unlockedTier
                             ? `Llevas ${previewPoints}/${activeRewardGoal} pts proyectados para canjear.`
                             : !meetsMinOrderForRedeem
@@ -1759,7 +1756,7 @@ export default function App({
                       </h2>
                       <p className="text-[10px] text-[#85877B]">
                         Cliente: <strong className="text-[#2A1D16]">{activeClientLabel}</strong> ·
-                        Beneficios, compra mínima y ventana de regreso
+                        Reglas de puntos, canjes y regreso del comensal
                       </p>
                     </div>
                   </div>
@@ -1844,7 +1841,7 @@ export default function App({
                           fastReturnDays: Math.max(1, Number(event.target.value) || 1),
                         })
                       }
-                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
+                      className="block w-full min-w-0 max-w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block">
@@ -1860,44 +1857,45 @@ export default function App({
                           fastReturnBonusPoints: Math.max(0, Number(event.target.value) || 0),
                         })
                       }
-                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
+                      className="block w-full min-w-0 max-w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block">
                     <span className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-[#806D5F]">
-                      Beneficios por cada $1
+                      Puntos por cada $1 de consumo
                     </span>
                     <input
                       type="number"
                       min={1}
+                      step={1}
                       value={config.loyalty.pointsPerDollar}
                       onChange={(event) =>
                         updateLoyalty({
-                          pointsPerDollar: Math.max(1, Number(event.target.value) || 1),
+                          pointsPerDollar: Math.max(1, Math.floor(Number(event.target.value) || 1)),
                         })
                       }
-                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
+                      className="block w-full min-w-0 max-w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block">
                     <span className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-[#806D5F]">
-                      Meta base de beneficios
+Puntos para desbloquear el primer beneficio
                     </span>
                     <input
                       type="number"
-                      min={20}
+                      min={50}
                       value={config.loyalty.rewardGoal}
                       onChange={(event) =>
                         updateLoyalty({
-                          rewardGoal: Math.max(20, Number(event.target.value) || 20),
+                          rewardGoal: Math.max(50, Number(event.target.value) || 50),
                         })
                       }
-                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
+                      className="block w-full min-w-0 max-w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block">
                     <span className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-[#806D5F]">
-                      Descuento base ($)
+Valor del primer beneficio ($)
                     </span>
                     <input
                       type="number"
@@ -1909,12 +1907,12 @@ export default function App({
                           rewardDiscount: Math.max(0.5, Number(event.target.value) || 0.5),
                         })
                       }
-                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
+                      className="block w-full min-w-0 max-w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block">
                     <span className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-[#806D5F]">
-                      Compra mínima para canje ($)
+Consumo mínimo para canjear ($)
                     </span>
                     <input
                       type="number"
@@ -1926,7 +1924,7 @@ export default function App({
                           minOrderForBaseReward: Math.max(1, Number(event.target.value) || 1),
                         })
                       }
-                      className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
+                      className="block w-full min-w-0 max-w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-bold outline-none focus:border-[#A88B5A]"
                     />
                   </label>
                   <label className="block sm:col-span-2">
@@ -1940,9 +1938,12 @@ export default function App({
                     />
                   </label>
                 </div>
+                <p className="mt-3 rounded-xl border border-[#D9E2D2] bg-[#F2F6EF] px-3 py-2.5 text-[10px] leading-relaxed text-[#4D6048]">
+                  Regla sugerida: 1 punto por cada $1 pagado. Los beneficios se calculan al seleccionar productos y se registran al enviar la solicitud de prueba. El descuento aplicado nunca supera el 10% del subtotal; configura precios y márgenes antes de activar el programa real.
+                </p>
               </section>
 
-              <section className="rounded-[1.7rem] border border-[#E9DDCF] bg-white p-5 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
+              <section className="min-w-0 overflow-hidden rounded-[1.7rem] border border-[#E9DDCF] bg-white p-4 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
                     <div
