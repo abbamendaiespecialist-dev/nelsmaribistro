@@ -1560,7 +1560,6 @@ export default function App({
                 <p className="mt-1 text-[10px] text-[#77685B]">El equipo de NELSMARI revisará tu solicitud. El pago se coordina después de la confirmación.</p>
               </div>
               {bookings.map((bk) => {
-                const phone = config.whatsappPhone.replace(/\D/g, '');
                 const paymentMessage = [
                   `Hola NELSMARI, mi reserva ya fue confirmada. Quiero coordinar el pago.`,
                   `Nombre: ${bk.clientName}`,
@@ -1579,18 +1578,14 @@ export default function App({
                     </div>
                     <p className="mt-1 break-words text-[10px] text-[#665548]">{bk.servicesSummary} · {money(bk.totalUsd)}</p>
                     {bk.status === 'Confirmada' ? (
-                      phone.length >= 8 ? (
-                        <a
-                          href={`https://wa.me/${phone}?text=${encodeURIComponent(paymentMessage)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-[#245B3D] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#19472F] sm:w-auto"
-                        >
-                          Continuar por WhatsApp para pagar
-                        </a>
-                      ) : (
-                        <p className="mt-2 text-[10px] font-semibold text-[#8A5A24]">La reserva está confirmada. El negocio debe configurar su número de WhatsApp en Administración para habilitar el pago.</p>
-                      )
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(paymentMessage)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-[#245B3D] px-4 py-3 text-xs font-extrabold text-white hover:bg-[#19472F] sm:w-auto"
+                      >
+                        Enviar detalle por WhatsApp para coordinar el pago
+                      </a>
                     ) : (
                       <p className="mt-2 text-[10px] font-semibold text-[#8A5A24]">Esperando confirmación del dueño. Aún no realices el pago.</p>
                     )}
@@ -1645,9 +1640,9 @@ export default function App({
             </button>
           </div>
 
-          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
-            <div className="min-w-0 space-y-5">
-              <section className="h-fit min-w-0 rounded-[1.7rem] border border-[#E9DDCF] bg-white p-5 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+            <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-1">
+              <section className="h-fit min-w-0 rounded-[1.7rem] border-2 border-[#D8C5A7] bg-white p-5 shadow-[0_12px_34px_rgba(62,38,22,0.09)] sm:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
                     <div
@@ -1658,11 +1653,11 @@ export default function App({
                     </div>
                     <div>
                       <h2 className="text-sm font-black text-[#2A1D16]">
-                        Agenda y huecos libres 24/7
+                        Reservas y agenda del restaurante
                       </h2>
                       <p className="text-[10px] text-[#85877B]">
-                        {freeSlotsCount} huecos disponibles · {bookings.length}{' '}
-                        {bookings.length === 1 ? 'ocupado' : 'ocupados'}
+                        <span className="font-bold text-emerald-800">{freeSlotsCount} horarios libres</span> · {bookings.length}{' '}
+                        {bookings.length === 1 ? 'reserva registrada' : 'reservas registradas'}
                       </p>
                     </div>
                   </div>
@@ -1719,12 +1714,12 @@ export default function App({
                   })}
                 </div>
 
-                <div className="mt-4 max-h-52 space-y-2 overflow-y-auto pr-1">
+                <div className="mt-4 max-h-[520px] space-y-3 overflow-y-auto pr-1">
                   {bookings.length > 0 ? (
                     bookings.map((bk) => (
                       <div
                         key={bk.id}
-                        className="rounded-xl border border-[#EEE4D8] bg-[#FBF9F4] p-3 text-xs"
+                        className={`rounded-2xl border p-4 text-xs shadow-sm ${bk.status === 'Confirmada' ? 'border-emerald-200 bg-emerald-50/70' : 'border-[#DCC7A7] bg-[#FFF9EF]'}`}
                       >
                         <div className="flex items-center justify-between gap-2 font-bold text-[#35251D]">
                           <span>
@@ -1757,12 +1752,15 @@ export default function App({
                             </button>
                           </div>
                         </div>
-                        <p className="mt-1 text-[11px] font-semibold text-[#5A4132]">
-                          {bk.clientName} · {bk.chef}
-                        </p>
-                        <p className="mt-0.5 truncate text-[10px] text-[#77796D]">
-                          {bk.servicesSummary} ({money(bk.totalUsd)})
-                        </p>
+                        <div className="mt-3 rounded-xl border border-[#E8DCCB] bg-white/90 p-3">
+                          <p className="text-[9px] font-black uppercase tracking-[0.12em] text-[#987343]">Pedido para cocina · {bk.chef}</p>
+                          <p className="mt-1 font-extrabold text-[#35251D]">{bk.clientName}</p>
+                          <p className="mt-2 whitespace-normal break-words text-[12px] font-semibold leading-relaxed text-[#49372B]">{bk.servicesSummary}</p>
+                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EEE4D8] pt-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wide text-[#806D5F]">Total de la reserva</span>
+                            <span className="text-base font-black text-[#2A1D16]">{money(bk.totalUsd)}</span>
+                          </div>
+                        </div>
                       </div>
                     ))
                   ) : (
@@ -1820,29 +1818,10 @@ export default function App({
                 </div>
               </section>
 
-              <section className="h-fit rounded-[1.7rem] border border-[#E9DDCF] bg-white p-5 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
-                <label className="block">
-                  <span className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-[#806D5F]">
-                    WhatsApp del negocio (opcional)
-                  </span>
-                  <input
-                    inputMode="tel"
-                    placeholder="Número con código de país, ej. 59399XXXXXXXX"
-                    value={config.whatsappPhone}
-                    onChange={(event) =>
-                      setConfig((current) => ({
-                        ...current,
-                        whatsappPhone: event.target.value,
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#DCD5C8] bg-[#FBF9F4] px-3.5 py-3 text-xs font-semibold outline-none focus:border-[#A88B5A] focus:ring-4 focus:ring-[#A88B5A]/10"
-                  />
-                </label>
-              </section>
             </div>
 
-            <div className="min-w-0 space-y-5">
-              <section className="min-w-0 rounded-[1.7rem] border border-[#E9DDCF] bg-white p-5 shadow-[0_8px_28px_rgba(62,38,22,0.055)] sm:p-6">
+            <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1">
+              <section className="min-w-0 rounded-[1.4rem] border border-[#E9DDCF] bg-white p-4 shadow-[0_5px_20px_rgba(62,38,22,0.045)] sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0D4] text-[#AB711D]">
