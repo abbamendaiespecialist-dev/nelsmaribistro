@@ -157,7 +157,7 @@ const NELSMARI_CONFIG: BrandConfig = {
   loyalty: {
     pointsPerDollar: 1,
     frequentVisitsThreshold: 3,
-    rewardGoal: 150,
+    rewardGoal: 50,
     rewardTitle: 'Cortesía NELSMARI',
     rewardDiscount: 5,
     minOrderForBaseReward: 50,
@@ -169,7 +169,7 @@ const NELSMARI_CONFIG: BrandConfig = {
       id: 'm1',
       name: 'Menú degustación · Cinco tiempos',
       description: 'Tartar de salmón con Dijon, olivas y alcaparras; pulpo ahumado con portobelos, pomodoro y provoleta; bife de chorizo y ravioles en demi-glace; solomillo curado con tomates gratinados y rúcula en balsámico; tarta vasca. Incluye selección de vinos, frozen de maracuyá y sidra española.',
-      price: 0,
+      price: 65,
       category: 'Menú degustación',
       tag: 'Experiencia del chef',
       available: true,
@@ -178,7 +178,7 @@ const NELSMARI_CONFIG: BrandConfig = {
       id: 'm2',
       name: 'Menú de inspiración francesa',
       description: 'Propuesta de cocina francesa de autor. Consulta el menú vigente, maridaje y disponibilidad al solicitar tu reserva.',
-      price: 0,
+      price: 48,
       category: 'Platos de autor',
       tag: 'Cocina francesa',
       available: true,
@@ -187,7 +187,7 @@ const NELSMARI_CONFIG: BrandConfig = {
       id: 'm3',
       name: 'Menú de inspiración argentina',
       description: 'Platos seleccionados y sabores de inspiración argentina, con el sello del chef y guiños de cocina ecuatoriana.',
-      price: 0,
+      price: 55,
       category: 'Platos de autor',
       tag: 'Cocina argentina',
       available: true,
@@ -196,7 +196,7 @@ const NELSMARI_CONFIG: BrandConfig = {
       id: 'm4',
       name: 'Experiencia piscina termal',
       description: 'Acceso a la piscina de agua termal. Según la fecha y propuesta, puede estar incluido en un menú o funcionar con cover consumible. Confirmar condiciones antes de reservar.',
-      price: 0,
+      price: 20,
       category: 'Piscina termal',
       tag: 'Bienestar y gastronomía',
       available: true,
@@ -205,7 +205,7 @@ const NELSMARI_CONFIG: BrandConfig = {
       id: 'm5',
       name: 'Coctelería de autor',
       description: 'Selección de coctelería y bebidas para acompañar la experiencia. Carta y disponibilidad a confirmar.',
-      price: 0,
+      price: 12,
       category: 'Coctelería',
       tag: 'Bar NELSMARI',
       available: true,
@@ -349,9 +349,40 @@ export default function App({
   realtimeAdapter?: RealtimeSyncAdapter;
 }) {
   const [initialDemoState] = useState<Partial<DemoPersistedState>>(() => loadDemoState());
-  const [config, setConfig] = useState<BrandConfig>(
-    initialDemoState.config ?? NELSMARI_CONFIG
-  );
+  const [config, setConfig] = useState<BrandConfig>(() => {
+    const saved = initialDemoState.config;
+    if (!saved) return NELSMARI_CONFIG;
+    const savedLoyalty = saved.loyalty ?? NELSMARI_CONFIG.loyalty;
+    const loyalty = {
+      ...NELSMARI_CONFIG.loyalty,
+      ...savedLoyalty,
+      pointsPerDollar: Math.max(1, Number(savedLoyalty.pointsPerDollar) || 1),
+      rewardGoal:
+        Number(savedLoyalty.rewardGoal) >= 50 && Number(savedLoyalty.rewardGoal) <= 10000
+          ? Number(savedLoyalty.rewardGoal)
+          : NELSMARI_CONFIG.loyalty.rewardGoal,
+      rewardDiscount:
+        Number(savedLoyalty.rewardDiscount) > 0 && Number(savedLoyalty.rewardDiscount) <= 100
+          ? Number(savedLoyalty.rewardDiscount)
+          : NELSMARI_CONFIG.loyalty.rewardDiscount,
+      minOrderForBaseReward:
+        Number(savedLoyalty.minOrderForBaseReward) > 0 && Number(savedLoyalty.minOrderForBaseReward) <= 10000
+          ? Number(savedLoyalty.minOrderForBaseReward)
+          : NELSMARI_CONFIG.loyalty.minOrderForBaseReward,
+    };
+    const savedItems = Array.isArray(saved.items) ? saved.items : NELSMARI_CONFIG.items;
+    const items = savedItems.map((item) => {
+      const defaultItem = NELSMARI_CONFIG.items.find((entry) => entry.id === item.id);
+      return {
+        ...item,
+        price:
+          Number(item.price) > 0
+            ? Number(item.price)
+            : defaultItem?.price ?? (Number(item.price) || 0),
+      };
+    });
+    return { ...NELSMARI_CONFIG, ...saved, loyalty, items };
+  });
 
   const [mode, setMode] = useState<ViewMode>('client');
   const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
@@ -607,7 +638,7 @@ export default function App({
     ? Math.max(0, config.loyalty.fastReturnBonusPoints)
     : 0;
 
-  const baseEarnedPoints = Math.floor(subtotal * config.loyalty.pointsPerDollar);
+  const baseEarnedPoints = subtotal > 0 ? Math.floor(subtotal * Math.max(1, config.loyalty.pointsPerDollar)) : 0;
   const earnedPoints = baseEarnedPoints + fastReturnBonus;
   const previewPoints = customerPoints + earnedPoints;
   const projectedVisits = customerVisits + (itemCount > 0 ? 1 : 0);
@@ -1097,7 +1128,7 @@ export default function App({
                         <strong className="text-[#657B57]">
                           menú de autor
                         </strong>{' '}
-                        y disponibilidad
+                        y disponibilidad{' '}
                         <strong className="text-[#8A7046]">
                           confirmadas por el equipo
                         </strong>
@@ -1124,16 +1155,19 @@ export default function App({
                       {config.clientLabel}: {activeClientLabel} · Perfil de cliente ·
                       Experiencia actual: {cartItems.length} selección(es)
                     </p>
-                    <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                    <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                       <span className="text-4xl font-black tracking-tight text-[#263329] sm:text-5xl">
                         {previewPoints}
                       </span>
-                      <span className="text-sm font-bold text-[#8A7046]">
-                        puntos {earnedPoints > 0 ? 'por esta selección' : 'acumulados'}
+                      <span className="text-sm font-bold text-[#687455]">
+                        puntos proyectados
+                      </span>
+                      <span className="rounded-full border border-[#D8D0BC] bg-white/80 px-2 py-1 text-[10px] font-bold text-[#515C49]">
+                        Saldo actual: {customerPoints} pts
                       </span>
                       {earnedPoints > 0 && (
-                        <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] font-bold text-emerald-300">
-                          +{earnedPoints} en este pedido
+                        <span className="rounded-full bg-[#E4F0E4] px-2 py-1 text-[10px] font-bold text-[#245B35]">
+                          +{earnedPoints} en esta selección
                           {fastReturnBonus > 0
                             ? ` (+${fastReturnBonus} regreso ≤ ${config.loyalty.fastReturnDays}d)`
                             : ''}
@@ -1142,10 +1176,10 @@ export default function App({
                     </div>
                   </div>
                   <div className="sm:text-right">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#D2CCBE]">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#687455]">
                       Meta activa
                     </p>
-                    <p className="mt-1 text-xl font-black text-[#F6D36D]">{activeRewardGoal} pts</p>
+                    <p className="mt-1 text-xl font-black text-[#8A7046]">{activeRewardGoal} pts</p>
                   </div>
                 </div>
 
@@ -1158,7 +1192,7 @@ export default function App({
                     }}
                   />
                 </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#D2CCBE]">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold text-[#59634C]">
                   <span>
                     {itemCount === 0
                       ? 'Agrega un menú o experiencia para calcular los puntos de esta compra.'
@@ -1177,8 +1211,8 @@ export default function App({
                         key={step.id}
                         className={`rounded-xl border px-3 py-2 text-[10px] ${
                           achieved
-                            ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                            : 'border-white/10 bg-white/[0.04] text-[#D2CCBE]'
+                            ? 'border-emerald-300 bg-[#E4F0E4] text-[#245B35]'
+                            : 'border-[#D8D0BC] bg-white/75 text-[#59634C]'
                         }`}
                       >
                         <p className="font-black">
@@ -1191,18 +1225,18 @@ export default function App({
                   })}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E3B64C]/20 bg-[#E3B64C]/[0.08] p-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D8C79D] bg-[#FFF8E8] p-3">
                   <div className="flex items-center gap-2.5">
-                    <Gift size={17} className="shrink-0 text-[#F4CE69]" />
+                    <Gift size={17} className="shrink-0 text-[#8A7046]" />
                     <div>
-                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#C7AD7A]">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#78613A]">
                         Beneficio disponible (-{activeRewardGoal.toLocaleString('es-EC')} pts → -{money(activeRewardDiscount)} · mín.{' '}
                         {money(activeRewardMinOrder)})
                       </p>
-                      <p className="mt-0.5 text-xs font-semibold text-white">
+                      <p className="mt-0.5 text-xs font-semibold text-[#263329]">
                         {activeRewardTitle}
                       </p>
-                      <p className="mt-1 text-[10px] text-[#D2CCBE]">
+                      <p className="mt-1 text-[10px] font-medium text-[#59634C]">
                         {itemCount === 0
                           ? 'Selecciona un menú o experiencia para activar el cálculo de fidelización.'
                           : subtotal <= 0
@@ -1387,7 +1421,7 @@ export default function App({
             <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {visibleItems.map((item, index) => {
                 const quantity = cart[item.id] ?? 0;
-                const points = Math.floor(item.price * config.loyalty.pointsPerDollar);
+                const points = item.price > 0 ? Math.floor(item.price * Math.max(1, config.loyalty.pointsPerDollar)) : 0;
                 return (
                   <article
                     key={item.id}
